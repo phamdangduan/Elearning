@@ -110,7 +110,6 @@ function updateStats() {
     document.getElementById('statTeachers').textContent = teachers;
     document.getElementById('statLocked').textContent = locked;
     
-    console.log('[Stats]', { total, students, teachers, locked });
 }
 
 /* ── Apply Filter ── */

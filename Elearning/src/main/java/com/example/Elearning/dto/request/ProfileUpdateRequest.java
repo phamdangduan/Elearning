@@ -1,5 +1,6 @@
 package com.example.Elearning.dto.request;
 
+import jakarta.validation.constraints.Email;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -15,6 +16,7 @@ import java.time.LocalDate;
 @FieldDefaults(level = lombok.AccessLevel.PRIVATE)
 public class ProfileUpdateRequest {
     String userName;
+    @Email(message = "Email không hợp lệ")
     String email;
     String avatar;
     String firstName;

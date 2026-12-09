@@ -149,6 +149,7 @@ public class AuthService {
     // Refresh Token (with Rotation)
     // ─────────────────────────────────────────────────────────────────────────
 
+    @Transactional(noRollbackFor = AppException.class)
     public AuthResponse refreshToken(String tokenStr) {
         log.info("Token refresh attempt");
 
@@ -169,6 +170,11 @@ public class AuthService {
         String newAccessToken  = jwtUtil.generateAccessToken(user);
         String newRefreshToken = refreshTokenService.createRefreshToken(user.getEmail());
 
+        Profile profile = profileRepository.findByUserId(user.getId());
+        String displayName = (profile != null && profile.getFullName() != null && !profile.getFullName().isBlank())
+                ? profile.getFullName()
+                : user.getUserName();
+
         log.info("Token rotated for: {}", user.getEmail());
 
         return AuthResponse.builder()
@@ -177,6 +183,7 @@ public class AuthService {
                 .refreshToken(newRefreshToken)
                 .role(getPrimaryRole(user))
                 .email(user.getEmail())
+                .name(displayName)
                 .success(true)
                 .message("Token đã được làm mới")
                 .build();
@@ -187,29 +194,7 @@ public class AuthService {
     // ─────────────────────────────────────────────────────────────────────────
 
     public void logout(String tokenStr) {
-        RefreshToken token = refreshTokenService.verifyRefreshToken(tokenStr);
-        refreshTokenService.revokeToken(token);
-        log.info("User logged out: {}", token.getUsername());
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // Change Password (revokes all tokens to force re-login on all devices)
-    // ─────────────────────────────────────────────────────────────────────────
-
-    public void changePassword(String userId, String oldPassword, String newPassword) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
-
-        if (!passwordEncoder.matches(oldPassword, user.getPasswordHash())) {
-            throw new AppException(ErrorCode.PASSWORD_INVALID);
-        }
-
-        user.setPasswordHash(passwordEncoder.encode(newPassword));
-        userRepository.save(user);
-
-        // Revoke all refresh tokens — force re-login on all devices
-        refreshTokenService.revokeAllTokensForUser(user.getEmail());
-        log.info("Password changed and all sessions revoked for: {}", user.getEmail());
+        refreshTokenService.revokeTokenIfPresent(tokenStr);
     }
 
     // ─────────────────────────────────────────────────────────────────────────

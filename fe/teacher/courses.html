@@ -501,17 +501,12 @@ function getCourseEmoji(title) {
 
 /* ─── Load ─── */
 async function loadCourses() {
-    console.log('Loading courses for TEACHER_ID:', TEACHER_ID);
     const data = await apiGet(`/course/teacher?userId=${TEACHER_ID}&page=0&size=100&sort=createdAt,desc`);
-    console.log('API response:', data);
     if (data?.result?.content) {
         allCourses = data.result.content;
-        console.log('Loaded courses:', allCourses.length);
     } else {
         // fallback: /course/search (chỉ trả khóa PUBLISHED) lọc theo giảng viên
-        console.log('Fallback: searching by user.id');
         const d2 = await apiGet(`/course/search?filter=user.id:${TEACHER_ID}&page=0&size=100`);
-        console.log('Search response:', d2);
         allCourses = d2?.result?.content || [];
     }
     applyFilter();
@@ -831,11 +826,9 @@ async function uploadThumbnailToCloudinary(file) {
         });
         
         const data = await response.json();
-        console.log('Cloudinary upload response:', data);
         
         if (data?.result?.url) {
             uploadedThumbnailUrl = data.result.url;
-            console.log('Set uploadedThumbnailUrl to:', uploadedThumbnailUrl);
             showToast('Upload ảnh thành công!', 'success');
             updateThumbPreview(uploadedThumbnailUrl);
         } else {
@@ -941,11 +934,9 @@ async function uploadVideoToCloudinary(file) {
         xhr.addEventListener('load', () => {
             if (xhr.status === 200) {
                 const data = JSON.parse(xhr.responseText);
-                console.log('Cloudinary video upload response:', data);
                 
                 if (data?.result?.url) {
                     uploadedVideoUrl = data.result.url;
-                    console.log('Set uploadedVideoUrl to:', uploadedVideoUrl);
                     showToast('Upload video thành công!', 'success');
                     document.getElementById('videoProgressText').textContent = 'Upload hoàn tất!';
                 } else {
@@ -1034,7 +1025,6 @@ async function saveCourse() {
         body.thumbnailUrl = thumbnailUrl;
     }
     
-    console.log('Request body:', JSON.stringify(body, null, 2));
 
     let result;
     if (editingCourseId) {
@@ -1044,16 +1034,11 @@ async function saveCourse() {
             await apiPatch(`/course/${editingCourseId}/thumbnail?instructorId=${TEACHER_ID}`, { thumbnailUrl });
         }
     } else {
-        console.log('Creating course with userId:', TEACHER_ID);
         result = await apiPost(`/course/create?userId=${TEACHER_ID}`, body);
-        console.log('Create course result:', result);
         // Thumbnail URL is already included in the create request, no need to PATCH
     }
 
     btn.disabled = false;
-    console.log('Response status:', result?.status);
-    console.log('Response message:', result?.message);
-    console.log('Response result:', result?.result);
     
     if (result?.ok) {
         showToast(editingCourseId ? 'Cập nhật khóa học thành công!' : 'Tạo khóa học thành công!', 'success');
@@ -1269,8 +1254,6 @@ async function openAddLesson(sectionId, skipOrderCalculation = false) {
                 }
             }
             
-            console.log(`[openAddLesson] Data source: ${dataSource}`);
-            console.log(`[openAddLesson] Section ${sectionId} has ${lessons.length} lessons:`, lessons);
             
             // Calculate next order: find the maximum orderIndex and add 1
             let nextOrder = 1;
@@ -1278,38 +1261,30 @@ async function openAddLesson(sectionId, skipOrderCalculation = false) {
                 // Extract all orderIndex values
                 const orders = lessons.map(l => {
                     const order = l.orderIndex || l.order || 0;
-                    console.log(`  Lesson "${l.title}": orderIndex=${order}`);
                     return order;
                 }).filter(o => o > 0);
                 
-                console.log(`[openAddLesson] Valid orders found: [${orders.join(', ')}]`);
                 
                 if (orders.length > 0) {
                     const maxOrder = Math.max(...orders);
                     nextOrder = maxOrder + 1;
-                    console.log(`[openAddLesson] Max order: ${maxOrder}, Next order: ${nextOrder}`);
                 } else {
                     // No valid orderIndex found, use lesson count + 1
                     nextOrder = lessons.length + 1;
-                    console.log(`[openAddLesson] No valid orderIndex, using count + 1: ${nextOrder}`);
                 }
             } else {
-                console.log(`[openAddLesson] No lessons found, starting with order 1`);
             }
             
-            console.log(`[openAddLesson] Setting order input to: ${nextOrder}`);
             document.getElementById('lessonOrder').value = nextOrder;
             
             // Verify it was set
             const actualValue = document.getElementById('lessonOrder').value;
-            console.log(`[openAddLesson] Order input actual value: ${actualValue}`);
             
         } catch (error) {
             console.error('[openAddLesson] Error calculating lesson order:', error);
             document.getElementById('lessonOrder').value = 1;
         }
     } else {
-        console.log(`[openAddLesson] Skipping order calculation, keeping current value: ${document.getElementById('lessonOrder').value}`);
     }
     
     switchVideoTab('url'); // Reset to URL tab
@@ -1336,7 +1311,6 @@ document.getElementById('saveLessonBtn')?.addEventListener('click', async () => 
         durationInSeconds: 600
     };
     
-    console.log('Creating lesson with video URL:', videoUrl);
     
     const data = await apiPost(`/lesson/create/${currentSectionId}?instructorId=${TEACHER_ID}`, body);
     if (data?.ok) {

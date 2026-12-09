@@ -5,7 +5,6 @@
 
 /* ── Load Dashboard Data ── */
 async function loadDashboard() {
-    console.log('[Dashboard] Loading...');
 
     // Set greeting
     setGreeting();
@@ -24,7 +23,6 @@ async function loadDashboard() {
         })
     ]);
 
-    console.log('[Dashboard] Loaded successfully');
 }
 
 /* ── Greeting ── */

@@ -34,7 +34,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
     }
 
     @Override
-    @Transactional
+    @Transactional(noRollbackFor = AppException.class)
     public RefreshToken verifyRefreshToken(String tokenStr) {
         RefreshToken refreshToken = refreshTokenRepository.findByToken(tokenStr)
                 .orElseThrow(() -> {
@@ -63,6 +63,20 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
         refreshToken.setRevoked(true);
         refreshTokenRepository.save(refreshToken);
         log.info("Revoked refresh token for user: {}", refreshToken.getUsername());
+    }
+
+    @Override
+    public void revokeTokenIfPresent(String tokenStr) {
+        if (tokenStr == null || tokenStr.isBlank()) {
+            return;
+        }
+        refreshTokenRepository.findByToken(tokenStr).ifPresent(token -> {
+            if (!token.isRevoked()) {
+                token.setRevoked(true);
+                refreshTokenRepository.save(token);
+                log.info("User logged out (token revoked): {}", token.getUsername());
+            }
+        });
     }
 
     @Override

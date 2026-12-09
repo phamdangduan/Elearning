@@ -58,25 +58,6 @@ public class CourseServiceImpl implements CourseService {
     CategoryRepository categoryRepository;
 
     @Override
-    public PageResponse<CourseResponse> getCourseWithStatusByUserId(String userId, Pageable pageable) {
-        Page<Course> coursePage = courseRepository.findCourseByUserIdAndStatus(userId, CourseStatus.PUBLISHED, pageable);
-        
-        // ← FILTER ĐÃ ĐƯỢC XỬ LÝ Ở DATABASE LEVEL
-        List<CourseResponse> courseResponses = coursePage.getContent()
-                .stream()
-                .map(courseMapper::toResponse)
-                .collect(Collectors.toList());
-                
-        return PageResponse.<CourseResponse>builder()
-                .content(courseResponses)
-                .pageNo(coursePage.getNumber())
-                .pageSize(coursePage.getSize())
-                .totalElement(coursePage.getTotalElements())
-                .totalPages(coursePage.getTotalPages())
-                .build();
-    }
-
-    @Override
     public PageResponse<CourseResponse> getAllCourseStatusPublish(Pageable pageable) {
         Page<Course> coursePage= courseRepository.findCourseByStatus(CourseStatus.PUBLISHED, pageable);
         

@@ -30,9 +30,7 @@ async function loadPayments() {
     try {
         // Get all payment requests from backend
         const data = await apiGet('/payment-requests/all');
-        console.log('[Payments] Raw API response:', data);
         payments = data?.result || [];
-        console.log('[Payments] Parsed payments:', payments);
     } catch (error) {
         console.error('[Payments] Error loading:', error);
         showToast('Không thể tải danh sách thanh toán', 'error');
@@ -65,7 +63,6 @@ async function loadPayments() {
             };
         });
         
-        console.log('[Payments] Transformed payments:', allPayments);
         
         updateStats();
         applyFilter();
@@ -98,7 +95,6 @@ async function updateStats() {
             document.getElementById('statPending').textContent = stats.pendingCount || 0;
             document.getElementById('statRejected').textContent = (stats.rejectedCount || 0) + (stats.expiredCount || 0) + (stats.cancelledCount || 0);
             
-            console.log('[Stats from DB]', stats);
         } else {
             // Fallback: tính client-side nếu API stats lỗi
             updateStatsClientSide();
@@ -121,7 +117,6 @@ function updateStatsClientSide() {
     document.getElementById('statPending').textContent = pending.length;
     document.getElementById('statRejected').textContent = rejected.length;
     
-    console.log('[Stats client-side]', { totalRevenue, confirmed: confirmed.length, pending: pending.length, rejected: rejected.length });
 }
 
 /* ── Switch Tab ── */
@@ -376,7 +371,6 @@ Chỉ dùng khi đã đối soát sao kê ngân hàng thấy tiền về nhưng 
             { instructorNote: 'Đã đối soát sao kê' }
         );
         
-        console.log('[Confirm Payment] Result:', result);
         
         if (result?.result?.id) {
             await loadPayments();
@@ -403,7 +397,6 @@ async function rejectPayment(id) {
             { instructorNote: reason.trim() }
         );
         
-        console.log('[Reject Payment] Result:', result);
         
         if (result?.result?.id) {
             await loadPayments();

@@ -198,7 +198,6 @@ async function uploadAvatar(file, token) {
     const formData = new FormData();
     formData.append('avatar', file);
     
-    console.log("Đang upload avatar...");
 
     try {
         const res = await fetch(`${API_BASE}/profile/upload-avatar?userId=${userId}`, {
@@ -212,7 +211,6 @@ async function uploadAvatar(file, token) {
         if (res.ok) {
             const json = await res.json();
             const avatarUrl = json.result;
-            console.log("Upload avatar thành công", avatarUrl);
             
             // Cập nhật lại localStorage
             let userStr = localStorage.getItem('user');

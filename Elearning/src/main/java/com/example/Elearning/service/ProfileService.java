@@ -9,6 +9,7 @@ import java.util.List;
 
 public interface ProfileService {
     ProfileResponse getMyProfile(String userId);
+    ProfileResponse getPublicProfile(String userId);
     ProfileResponse updateProfile (ProfileUpdateRequest request, String userId);
     List<ProfileResponse> getAll();
     List<ProfileResponse> getAllInstructors();

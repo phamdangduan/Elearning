@@ -412,7 +412,6 @@ async function checkEnrollmentStatus(courseId) {
             }
         }
     } catch (e) {
-        console.log("Not enrolled or error checking status.");
     }
 }
 
@@ -489,7 +488,6 @@ async function checkReviewStatus(courseId) {
             }
         }
     } catch (e) {
-        console.log("Could not check review status.", e);
     }
 }
 

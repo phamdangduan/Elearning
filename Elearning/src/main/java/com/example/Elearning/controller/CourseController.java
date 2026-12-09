@@ -33,11 +33,6 @@ public class CourseController {
     CourseService courseService;
     FileStorageService fileStorageService;
 
-    @GetMapping("/get")
-    ApiResponse<PageResponse<CourseResponse>> getCourseWithStatusByUser(@RequestParam String userId, Pageable pageable){
-        return ApiResponse.ok(courseService.getCourseWithStatusByUserId(userId, pageable), SuccessCode.GET_MY_COURSE_SUCCESS);
-    }
-
     @GetMapping
     ApiResponse<PageResponse<CourseResponse>> getAllCoursesByPublish(Pageable pageable){
         return ApiResponse.ok( courseService.getAllCourseStatusPublish(pageable), SuccessCode.GET_COURSE_PUBLISH_SUCCESS);

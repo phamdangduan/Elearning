@@ -20,6 +20,15 @@ public final class CurrentUser {
 
     /** userId trong token. Ném 401 nếu request chưa đăng nhập. */
     public static String getUserId() {
+        String userId = getUserIdOrNull();
+        if (userId != null) {
+            return userId;
+        }
+        throw new AppException(ErrorCode.AUTHENTICATION_FAILED);
+    }
+
+    /** userId trong token, hoặc null nếu request là khách (chưa đăng nhập). */
+    public static String getUserIdOrNull() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth instanceof JwtAuthenticationToken jwtAuth) {
             String userId = jwtAuth.getToken().getClaimAsString("userId");
@@ -27,7 +36,7 @@ public final class CurrentUser {
                 return userId;
             }
         }
-        throw new AppException(ErrorCode.AUTHENTICATION_FAILED);
+        return null;
     }
 
     public static boolean isAdmin() {

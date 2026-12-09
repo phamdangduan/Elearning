@@ -3,9 +3,11 @@ package com.example.Elearning.service.impl;
 import com.example.Elearning.dto.response.CourseStatsDetailResponse;
 import com.example.Elearning.dto.response.InstructorStatsResponse;
 import com.example.Elearning.entity.Course;
+import com.example.Elearning.enums.CourseStatus;
 import com.example.Elearning.repository.CourseRepository;
 import com.example.Elearning.repository.EnrollmentRepository;
 import com.example.Elearning.repository.PaymentRequestRepository;
+import com.example.Elearning.security.CurrentUser;
 import com.example.Elearning.service.InstructorStatsService;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -31,54 +33,64 @@ public class InstructorStatsServiceImpl implements InstructorStatsService {
     @Override
     public InstructorStatsResponse getInstructorStats(String instructorId) {
         log.info("Getting stats for instructor: {}", instructorId);
-        
-        // 1. Tính tổng doanh thu
-        BigDecimal totalRevenue = paymentRequestRepository
-                .calculateTotalRevenueByInstructor(instructorId);
-        log.info("Instructor {} - Total revenue: {}", instructorId, totalRevenue);
+        boolean canViewPrivate = CurrentUser.isAdmin()
+                || instructorId.equals(CurrentUser.getUserIdOrNull());
+
+        // 1. Doanh thu chỉ trả cho chính giảng viên đó hoặc ADMIN (chặn lộ tài chính công khai)
+        BigDecimal totalRevenue = canViewPrivate
+                ? paymentRequestRepository.calculateTotalRevenueByInstructor(instructorId)
+                : null;
 
         // 2. Đếm tổng số học sinh (unique)
         Long totalStudents = enrollmentRepository
                 .countUniqueStudentsByInstructor(instructorId);
-        log.info("Instructor {} - Total students: {}", instructorId, totalStudents);
 
-        // 3. Đếm tổng số khóa học
-        Long totalCourses = courseRepository
-                .countCoursesByInstructor(instructorId);
-        log.info("Instructor {} - Total courses: {}", instructorId, totalCourses);
+        // 3. Lấy danh sách khóa học (khách/người khác chỉ thấy khóa PUBLISHED)
+        List<Course> allCourses = courseRepository.findAllByInstructorId(instructorId);
+        List<Course> visibleCourses = canViewPrivate
+                ? allCourses
+                : allCourses.stream()
+                        .filter(c -> c.getStatus() == CourseStatus.PUBLISHED)
+                        .collect(Collectors.toList());
 
-        // 4. Tính rating trung bình của tất cả khóa học
+        // 4. Đếm tổng số khóa học
+        int totalCourses = canViewPrivate
+                ? courseRepository.countCoursesByInstructor(instructorId).intValue()
+                : visibleCourses.size();
+
+        // 5. Tính rating trung bình của tất cả khóa học
         Double avgRating = courseRepository
                 .calculateAverageRatingByInstructor(instructorId);
         BigDecimal averageRating = avgRating != null
                 ? BigDecimal.valueOf(avgRating).setScale(2, RoundingMode.HALF_UP)
                 : null;
-        log.info("Instructor {} - Average rating: {}", instructorId, averageRating);
 
-        // 5. Lấy thống kê chi tiết từng khóa học
-        List<Course> courses = courseRepository.findAllByInstructorId(instructorId);
-        List<CourseStatsDetailResponse> courseStats = courses.stream()
-                .map(this::mapToCourseStatsDetail)
+        // 6. Thống kê chi tiết từng khóa học
+        List<CourseStatsDetailResponse> courseStats = visibleCourses.stream()
+                .map(c -> mapToCourseStatsDetail(c, canViewPrivate))
                 .collect(Collectors.toList());
 
-        // 6. Build response
+        int totalReviews = visibleCourses.stream()
+                .mapToInt(c -> c.getTotalReviews() != null ? c.getTotalReviews() : 0)
+                .sum();
+
+        // 7. Build response
         return InstructorStatsResponse.builder()
                 .totalRevenue(totalRevenue)
-                .totalStudents(totalStudents.intValue())
-                .totalCourses(totalCourses.intValue())
+                .totalStudents(totalStudents != null ? totalStudents.intValue() : 0)
+                .totalCourses(totalCourses)
                 .averageRating(averageRating)
                 .courseStats(courseStats)
-                .totalReviews(courses.stream().mapToInt(Course::getTotalReviews).sum())
+                .totalReviews(totalReviews)
                 .build();
     }
 
     // Helper method: Convert Course entity sang CourseStatsDetail
-    private CourseStatsDetailResponse mapToCourseStatsDetail(Course course) {
-        // Tính doanh thu từ khóa học này
-        BigDecimal revenue = paymentRequestRepository
-                .calculateRevenueByCourse(course.getId());
+    private CourseStatsDetailResponse mapToCourseStatsDetail(Course course, boolean includeRevenue) {
+        BigDecimal revenue = includeRevenue
+                ? paymentRequestRepository.calculateRevenueByCourse(course.getId())
+                : null;
 
-        // Format datetime
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         String createdAt = course.getCreatedAt() != null
                 ? course.getCreatedAt().format(formatter)
@@ -89,7 +101,7 @@ public class InstructorStatsServiceImpl implements InstructorStatsService {
                 .courseTitle(course.getTitle())
                 .courseThumbnail(course.getThumbnailUrl())
                 .coursePrice(course.getPrice())
-                .courseStatus(course.getStatus() != null ? course.getStatus().name() : "DRAFT")  // ← THÊM DÒNG NÀY
+                .courseStatus(course.getStatus() != null ? course.getStatus().name() : "DRAFT")
                 .revenue(revenue)
                 .totalEnrollments(course.getTotalEnrollments())
                 .averageRating(course.getAverageRating())

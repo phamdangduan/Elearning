@@ -35,7 +35,7 @@ public class InstructorBankAccountServiceImpl implements InstructorBankAccountSe
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
 
         boolean isTeacher = user.getRoles().stream()
-                .anyMatch(role -> "TEACHER".equals(role.getName()));
+                .anyMatch(role -> "TEACHER".equals(role.getName()) || "INSTRUCTOR".equals(role.getName()));
         if (!isTeacher) {
             throw new AppException(ErrorCode.USER_NOT_TEACHER);
         }

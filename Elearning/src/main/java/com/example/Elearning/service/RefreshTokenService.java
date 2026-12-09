@@ -31,6 +31,12 @@ public interface RefreshTokenService {
     void revokeToken(RefreshToken refreshToken);
 
     /**
+     * Idempotent logout: revokes the given token if it exists and is not yet revoked,
+     * without triggering reuse-attack detection on duplicate logout requests.
+     */
+    void revokeTokenIfPresent(String tokenStr);
+
+    /**
      * Marks all non-revoked tokens for a user as revoked.
      * Used when a reuse attack is detected or password is reset.
      */

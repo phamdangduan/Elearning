@@ -539,16 +539,12 @@ async function loadProfile() {
 }
 
 async function loadBankAccount() {
-    console.log('Loading bank account for teacher:', TEACHER_ID);
     const data = await apiGet(`/bank-account/my-account?userId=${TEACHER_ID}`);
-    console.log('Bank account response:', data);
     
     if (data?.result && data.result.length > 0) {
         // Find primary account first, or use first account as fallback
         bankAccountData = data.result.find(acc => acc.isPrimary) || data.result[0];
         
-        console.log('Selected bank account:', bankAccountData);
-        console.log('QR Code URL:', bankAccountData.qrCodeUrl);
         
         displayCurrentQr(bankAccountData.qrCodeUrl);
         
@@ -570,7 +566,6 @@ async function loadBankAccount() {
             if (accNameField) accNameField.value = bankAccountData.accountName;
         }
     } else {
-        console.log('No bank account found');
     }
 }
 
@@ -836,16 +831,12 @@ function uploadQrToCloudinary(file) {
         });
 
         xhr.addEventListener('load', () => {
-            console.log('Upload response status:', xhr.status);
-            console.log('Upload response text:', xhr.responseText);
             
             if (xhr.status === 200 || xhr.status === 201) {
                 try {
                     const resp = JSON.parse(xhr.responseText);
-                    console.log('Parsed response:', resp);
                     
                     const url = resp.result?.url || resp.result?.qrCodeUrl || resp.url;
-                    console.log('Extracted URL:', url);
                     
                     if (url) {
                         resolve(url);
@@ -872,13 +863,11 @@ function uploadQrToCloudinary(file) {
         });
 
         const uploadUrl = `${API_BASE}/bank-account/upload-qr?userId=${TEACHER_ID}`;
-        console.log('Uploading to:', uploadUrl);
         
         xhr.open('POST', uploadUrl);
         const token = localStorage.getItem('token');
         if (token) {
             xhr.setRequestHeader('Authorization', 'Bearer ' + token);
-            console.log('Authorization header added');
         } else {
             console.warn('No token found in localStorage');
         }
@@ -966,12 +955,10 @@ async function persistQrUrl(url) {
                 isPrimary: bankAccountData.isPrimary !== false // Keep current primary status
             };
             
-            console.log('Updating bank account with:', body);
             const res = await apiPut(`/bank-account/${bankAccountData.id}/update?userId=${TEACHER_ID}`, body);
             
             if (res?.result) {
                 bankAccountData = res.result;
-                console.log('QR updated successfully:', bankAccountData);
             }
         } else {
             // Tạo mới bank account - chỉ với QR code
@@ -980,12 +967,10 @@ async function persistQrUrl(url) {
                 isPrimary: true 
             };
             
-            console.log('Creating bank account with:', body);
             const res = await apiPost(`/bank-account/create?userId=${TEACHER_ID}`, body);
             
             if (res?.result) {
                 bankAccountData = res.result;
-                console.log('Bank account created with QR:', bankAccountData);
             }
         }
     } catch (err) {

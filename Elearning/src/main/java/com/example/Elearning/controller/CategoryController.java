@@ -31,11 +31,6 @@ public class CategoryController {
         return ApiResponse.ok(categoryService.getAllCategories(), SuccessCode.GET_CATEGORY_SUCCESS);
     }
 
-    @GetMapping("/get")
-    public ApiResponse<CategoryResponse> getCategoryById(@RequestParam String id) {
-        return ApiResponse.ok(categoryService.getCategoryById(id), SuccessCode.GET_CATEGORY_SUCCESS);
-    }
-
     @PostMapping(value = "/create", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     ApiResponse<CategoryResponse> createCategory(
             @RequestPart("category") @Valid CategoryRequest request,

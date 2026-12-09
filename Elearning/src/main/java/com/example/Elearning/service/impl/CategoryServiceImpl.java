@@ -39,16 +39,6 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
-    public CategoryResponse getCategoryById(String id) {
-        Category category = categoryRepository.findById(id)
-                .orElseThrow(() ->
-                        new AppException(ErrorCode.CATEGORY_NOT_FOUND));
-
-        return categoryMapper.toResponse(category);
-    }
-
-
-    @Override
     @CacheEvict(value = "categories", allEntries = true)
     public CategoryResponse createCategory(CategoryRequest request, String id , MultipartFile iconFile) {
         if (categoryRepository.existsByName(request.getName())) {

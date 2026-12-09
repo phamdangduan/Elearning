@@ -4,18 +4,22 @@ import com.example.Elearning.dto.request.ProfileUpdateRequest;
 import com.example.Elearning.dto.response.ProfileResponse;
 import com.example.Elearning.entity.Profile;
 import com.example.Elearning.entity.User;
+import com.example.Elearning.enums.UserStatus;
 import com.example.Elearning.exception.AppException;
 import com.example.Elearning.exception.ErrorCode;
 import com.example.Elearning.mapper.ProfileMapper;
+import com.example.Elearning.security.CurrentUser;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import com.example.Elearning.repository.ProfileRepository;
 import com.example.Elearning.repository.UserRepository;
 import com.example.Elearning.service.FileStorageService;
 import com.example.Elearning.service.ProfileService;
+import com.example.Elearning.service.RefreshTokenService;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -33,6 +37,7 @@ public class ProfileServiceImpl implements ProfileService {
     ProfileMapper profileMapper;
     FileStorageService fileStorageService;
     PasswordEncoder passwordEncoder;
+    RefreshTokenService refreshTokenService;
 
     @Override
     public ProfileResponse getMyProfile(String userId) {
@@ -43,8 +48,29 @@ public class ProfileServiceImpl implements ProfileService {
         return profileMapper.toProfileResponse(profile);
     }
 
+    @Override
+    public ProfileResponse getPublicProfile(String userId) {
+        var profile = profileRepository.findByUserId(userId);
+        if (profile == null) {
+            throw new AppException(ErrorCode.PROFILE_NOT_FOUND);
+        }
+
+        boolean canViewPrivate = CurrentUser.isAdmin()
+                || userId.equals(CurrentUser.getUserIdOrNull());
+        if (canViewPrivate) {
+            return profileMapper.toProfileResponse(profile);
+        }
+
+        User user = profile.getUser();
+        if (!isActiveInstructor(user)) {
+            throw new AppException(ErrorCode.PROFILE_NOT_FOUND);
+        }
+
+        return sanitizeForPublic(profileMapper.toProfileResponse(profile));
+    }
 
     @Override
+    @Transactional
     public ProfileResponse updateProfile(ProfileUpdateRequest request, String userId) {
         var profile = profileRepository.findByUserId(userId);
         if (profile == null) {
@@ -54,8 +80,9 @@ public class ProfileServiceImpl implements ProfileService {
         var user = userRepository.findById(userId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
 
-        if (request.getEmail() != null && !request.getEmail().trim().isEmpty() 
+        if (request.getEmail() != null && !request.getEmail().trim().isEmpty()
                 && !request.getEmail().trim().equalsIgnoreCase(user.getEmail())) {
+            String oldEmail = user.getEmail();
             String newEmail = request.getEmail().trim();
             // Check if email already exists for another user
             var existingUser = userRepository.findByEmail(newEmail);
@@ -64,6 +91,8 @@ public class ProfileServiceImpl implements ProfileService {
             }
             user.setEmail(newEmail);
             userRepository.save(user);
+            // Thu hồi toàn bộ refresh token gắn với email cũ để tránh chiếm đoạt tài khoản nếu email cũ được đăng ký lại
+            refreshTokenService.revokeAllTokensForUser(oldEmail);
         }
 
         profileMapper.update(profile, request);
@@ -80,22 +109,32 @@ public class ProfileServiceImpl implements ProfileService {
 
     @Override
     public List<ProfileResponse> getAllInstructors() {
-        // Get all profiles where user has TEACHER role AND status is ACTIVE
+        boolean isAdmin = CurrentUser.isAdmin();
         return profileRepository.findAll().stream()
-                .filter(profile -> {
-                    User user = profile.getUser();
-                    if (user == null || user.getRoles() == null) {
-                        return false;
-                    }
-                    // Check if user is TEACHER and ACTIVE
-                    boolean isTeacher = user.getRoles().stream()
-                            .anyMatch(role -> "TEACHER".equals(role.getName()));
-                    boolean isActive = user.getStatus() == com.example.Elearning.enums.UserStatus.ACTIVE;
-                    
-                    return isTeacher && isActive;  // ← CHỈ TRẢ VỀ GIÁO VIÊN ĐANG HOẠT ĐỘNG
-                })
+                .filter(profile -> isActiveInstructor(profile.getUser()))
                 .map(profileMapper::toProfileResponse)
+                .map(resp -> isAdmin ? resp : sanitizeForPublic(resp))
                 .collect(Collectors.toList());
+    }
+
+    private boolean isActiveInstructor(User user) {
+        if (user == null || user.getRoles() == null) {
+            return false;
+        }
+        boolean isTeacher = user.getRoles().stream()
+                .anyMatch(role -> "TEACHER".equals(role.getName()) || "INSTRUCTOR".equals(role.getName()));
+        return isTeacher && user.getStatus() == UserStatus.ACTIVE;
+    }
+
+    private ProfileResponse sanitizeForPublic(ProfileResponse response) {
+        response.setEmail(null);
+        response.setPhone(null);
+        response.setDob(null);
+        response.setAddress(null);
+        response.setGender(null);
+        response.setStatus(null);
+        response.setRoles(null);
+        return response;
     }
 
     @Override
@@ -117,21 +156,28 @@ public class ProfileServiceImpl implements ProfileService {
     }
 
     @Override
-    public ProfileResponse updateUserStatus(String userId, com.example.Elearning.enums.UserStatus status) {
+    @Transactional
+    public ProfileResponse updateUserStatus(String userId, UserStatus status) {
         var profile = profileRepository.findByUserId(userId);
         if (profile == null) {
             throw new AppException(ErrorCode.PROFILE_NOT_FOUND);
         }
-        
+
         User user = profile.getUser();
         if (user == null) {
             throw new AppException(ErrorCode.USER_NOT_FOUND);
         }
-        
+
         // Update user status
         user.setStatus(status);
+        userRepository.save(user);
         profileRepository.save(profile);
-        
+
+        // Khóa tài khoản → thu hồi mọi refresh token, không chỉ dựa vào bước kiểm tra status lúc refresh
+        if (status != UserStatus.ACTIVE) {
+            refreshTokenService.revokeAllTokensForUser(user.getEmail());
+        }
+
         return profileMapper.toProfileResponse(profile);
     }
 
@@ -147,6 +193,7 @@ public class ProfileServiceImpl implements ProfileService {
     }
 
     @Override
+    @Transactional
     public void changePassword(String userId, String oldPassword, String newPassword) {
         var user = userRepository.findById(userId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
@@ -157,7 +204,8 @@ public class ProfileServiceImpl implements ProfileService {
 
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         userRepository.save(user);
-        log.info("Successfully changed password for user: {}", userId);
+        refreshTokenService.revokeAllTokensForUser(user.getEmail());
+        log.info("Successfully changed password and revoked all refresh tokens for user: {}", userId);
     }
 
 }

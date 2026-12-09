@@ -133,10 +133,11 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.DELETE, "/profile/**").hasAuthority("ROLE_ADMIN")
                 .requestMatchers(HttpMethod.PATCH, "/profile/*/status").hasAuthority("ROLE_ADMIN")
 
-                // ── Student endpoints ──────────────────────────────────────────────
-                .requestMatchers("/student/**", "/lessonprogess/**").hasAuthority("ROLE_STUDENT")
-                .requestMatchers("/enrollment/my-enrollment").hasAuthority("ROLE_STUDENT")
-                .requestMatchers(HttpMethod.POST, "/enrollment").hasAuthority("ROLE_STUDENT")
+                // ── Student / Learning endpoints (bất kỳ user đã đăng nhập mua khóa đều học được) ──
+                .requestMatchers("/student/**").hasAnyAuthority("ROLE_STUDENT", "ROLE_ADMIN")
+                .requestMatchers("/lessonprogess/**").authenticated()
+                .requestMatchers("/enrollment/my-enrollment").authenticated()
+                .requestMatchers(HttpMethod.POST, "/enrollment").authenticated()
                 .requestMatchers("/enrollment/status").authenticated()
 
                 // ── Instructor endpoints ───────────────────────────────────────────

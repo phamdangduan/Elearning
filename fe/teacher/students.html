@@ -595,7 +595,6 @@ async function loadAllData() {
     const enrollData = await apiGet(`/enrollment/instructor-students?instructorId=${TEACHER_ID}&page=0&size=1000`);
     const enrollments = enrollData?.result?.content || [];
     
-    console.log('Loaded enrollments:', enrollments.length);
     
     // 3. Transform to our format
     enrollments.forEach(e => {
@@ -617,7 +616,6 @@ async function loadAllData() {
         });
     });
 
-    console.log('Transformed enrollments:', allEnrollments.length);
 
     // 4. Build UI
     buildCourseChips();

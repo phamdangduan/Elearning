@@ -158,7 +158,6 @@ async function loadCourseData() {
         return;
     }
 
-    console.log('Loading course:', state.courseId);
 
     // Load course details
     const courseData = await apiGet(`/course/${state.courseId}`);
@@ -168,7 +167,6 @@ async function loadCourseData() {
     }
 
     state.course = courseData.result;
-    console.log('Course loaded:', state.course);
 
     // Check if user has enrolled
     const enrollmentData = await apiGet(`/enrollment/my-enrollment?userId=${USER_ID}&page=0&size=100`);
@@ -628,7 +626,6 @@ async function submitReview() {
         comment: reviewContent
     };
     
-    console.log('Submitting review:', requestData);
     
     // Show loading
     const submitBtn = document.getElementById('submitReviewBtn');
@@ -701,7 +698,6 @@ function setupNavbar() {
 
 // ── Initialize ──
 async function init() {
-    console.log('Initializing review page...');
     if (!Api.requireRole('STUDENT')) return;
 
     // Load data
@@ -719,7 +715,6 @@ async function init() {
     // Submit button
     document.getElementById('submitReviewBtn').addEventListener('click', submitReview);
     
-    console.log('Review page initialized');
 }
 
 // ── Start on DOM Ready ──

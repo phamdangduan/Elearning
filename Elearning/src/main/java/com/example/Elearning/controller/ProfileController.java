@@ -31,7 +31,7 @@ public class ProfileController {
     }
 
     @PutMapping("/update")
-    ApiResponse<ProfileResponse> updateProfile(@RequestBody ProfileUpdateRequest request,@RequestParam(required = false) String userId) {
+    ApiResponse<ProfileResponse> updateProfile(@Valid @RequestBody ProfileUpdateRequest request,@RequestParam(required = false) String userId) {
         userId = CurrentUser.resolve(userId);
         return ApiResponse.ok(profileService.updateProfile(request,userId), SuccessCode.PROFILE_UPDATED);
     }
@@ -68,7 +68,7 @@ public class ProfileController {
 
     @GetMapping("/{userId}")
     public ApiResponse<ProfileResponse> getUserProfile(@PathVariable String userId) {
-        return ApiResponse.ok(profileService.getMyProfile(userId), SuccessCode.GET_PROFILE_SUCCESS);
+        return ApiResponse.ok(profileService.getPublicProfile(userId), SuccessCode.GET_PROFILE_SUCCESS);
     }
 
     @DeleteMapping("/{userId}")

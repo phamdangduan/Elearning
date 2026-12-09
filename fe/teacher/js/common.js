@@ -21,7 +21,6 @@
   window.TEACHER_ID = localStorage.getItem('userId') || '';
   window.API_BASE = "http://localhost:8080";
   
-  console.log('Teacher common.js initialized with userId:', window.TEACHER_ID);
 })();
 
 // const TEACHER_ID = window.TEACHER_ID;

@@ -13,7 +13,6 @@ import org.springframework.data.domain.Pageable;
 import java.util.List;
 
 public interface CourseService {
-    PageResponse<CourseResponse> getCourseWithStatusByUserId(String userId, Pageable pageable);
     PageResponse<CourseResponse> getAllCourseStatusPublish(Pageable pageable);
     PageResponse<CourseResponse> getCourseMy(String userId,Pageable pageable);
     CourseDetailResponse getCourseDetail(String courseId);

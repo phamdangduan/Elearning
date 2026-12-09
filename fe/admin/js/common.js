@@ -7,7 +7,6 @@
   window.ADMIN_INITIALIZED = true;
   window.API_BASE = 'http://localhost:8080';
   window.ADMIN_ID = localStorage.getItem('adminId') || 'admin-001';
-  console.log('[Admin] common.js initialized');
 
   // Kiểm tra quyền truy cập Admin (js/api.js)
   Api.requireRole('ADMIN');
@@ -20,7 +19,6 @@ async function apiGet(path) {
     const headers = {};
     if (token) headers['Authorization'] = `Bearer ${token}`;
     
-    console.log('[API GET]', API_BASE + path, 'Token:', token ? 'Present' : 'Missing');
     
     const res = await fetch(API_BASE + path, { headers });
     const data = await res.json();
@@ -30,7 +28,6 @@ async function apiGet(path) {
       return data; // Return error response for handling
     }
     
-    console.log('[API GET Success]', path, 'Data:', data);
     return data;
   } catch (e) {
     console.error('[API GET Exception]', path, e);

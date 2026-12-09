@@ -79,8 +79,6 @@ function updateStats() {
         return sum + rev;
     }, 0);
     
-    console.log('[Stats] Total revenue calculation:', totalRevenue);
-    console.log('[Stats] All revenues:', allInstructors.map(t => ({ name: t.fullName, revenue: t.revenue })));
     
     const ratingsWithValue = allInstructors.filter(t => t.rating > 0);
     const avgRating = ratingsWithValue.length 
@@ -92,7 +90,6 @@ function updateStats() {
     document.getElementById('statRevenue').textContent = shortNum(totalRevenue) + 'đ';
     document.getElementById('statAvgRating').textContent = avgRating;
     
-    console.log('[Stats]', { total, active, totalRevenue, avgRating });
 }
 
 /* ── Apply Filter ── */

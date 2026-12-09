@@ -21,12 +21,10 @@ async function loadCourses() {
   showSkeleton();
   try {
     const r = await apiGet('/course/search/admin?page=0&size=500');
-    console.log('[Courses] API Response:', r);
     
     if (r && (r.status === 200 || r.status === 211) && r.result) {
       // API trả về PageResponse với structure: { status, message, result: { content: [], totalElements, ... } }
       allCourses = r.result.content || [];
-      console.log('[Courses] Loaded from API:', allCourses.length, 'courses');
     } else if (r && r.status !== 200 && r.status !== 211) {
       console.error('[Courses] API error:', r.message, '- Status:', r.status);
       showToast(`Lỗi API: ${r.message || 'Không thể tải khóa học'}`, 'error');

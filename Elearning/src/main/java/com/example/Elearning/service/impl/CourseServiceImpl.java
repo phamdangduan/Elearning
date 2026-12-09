@@ -14,6 +14,8 @@ import com.example.Elearning.exception.ErrorCode;
 import com.example.Elearning.mapper.CourseMapper;
 import com.example.Elearning.repository.CourseRepository;
 import com.example.Elearning.repository.EnrollmentRepository;
+import com.example.Elearning.repository.LessonProgressRepository;
+import com.example.Elearning.repository.PaymentRequestRepository;
 import com.example.Elearning.repository.ReviewRepository;
 import com.example.Elearning.repository.UserRepository;
 import com.example.Elearning.security.CurrentUser;
@@ -53,6 +55,8 @@ public class CourseServiceImpl implements CourseService {
     CourseRepository courseRepository;
     EnrollmentRepository enrollmentRepository;
     ReviewRepository reviewRepository;
+    LessonProgressRepository lessonProgressRepository;
+    PaymentRequestRepository paymentRequestRepository;
     CourseMapper courseMapper;
     com.example.Elearning.repository.UserRepository userRepository;
     CategoryRepository categoryRepository;
@@ -73,6 +77,7 @@ public class CourseServiceImpl implements CourseService {
                 .pageSize(coursePage.getSize())
                 .totalElement(coursePage.getTotalElements())
                 .totalPages(coursePage.getTotalPages())
+                .last(coursePage.isLast())
                 .build();
     }
 
@@ -89,6 +94,7 @@ public class CourseServiceImpl implements CourseService {
                 .pageSize(coursePage.getSize())
                 .totalElement(coursePage.getTotalElements())
                 .totalPages(coursePage.getTotalPages())
+                .last(coursePage.isLast())
                 .build();
     }
 
@@ -305,12 +311,29 @@ public class CourseServiceImpl implements CourseService {
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional
     @CacheEvict(value = "courses", key = "#courseId")
     public Void deleteCourse(String courseId,String instructorId) {
         var course = this.getCourseById(courseId);
         if (!course.getUser().getId().equals(instructorId)) {
             throw new AppException(ErrorCode.UNAUTHORIZED);
         }
+
+        boolean hasConfirmedPayments = paymentRequestRepository.existsByCourseIdAndStatus(
+                courseId, com.example.Elearning.enums.PaymentStatus.CONFIRMED);
+        Integer enrolledCount = enrollmentRepository.countByCourse_Id(courseId);
+        boolean hasEnrollments = enrolledCount != null && enrolledCount > 0;
+
+        // Khóa đã có học viên hoặc giao dịch thành công → chuyển sang ARCHIVED để bảo toàn lịch sử doanh thu
+        if (hasConfirmedPayments || hasEnrollments) {
+            course.setStatus(CourseStatus.ARCHIVED);
+            course.setUpdatedAt(LocalDateTime.now());
+            courseRepository.save(course);
+            return null;
+        }
+
+        lessonProgressRepository.deleteByCourseId(courseId);
+        paymentRequestRepository.deleteByCourseId(courseId);
         courseRepository.delete(course);
         return null;
     }

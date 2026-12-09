@@ -42,4 +42,14 @@ public interface LessonProgressRepository extends JpaRepository<LessonProgress,S
     @Transactional
     @Query("DELETE FROM LessonProgress lp WHERE lp.course.id = :courseId")
     void deleteByCourseId(@Param("courseId") String courseId);
+
+    @Modifying
+    @Transactional
+    @Query("DELETE FROM LessonProgress lp WHERE lp.section.id = :sectionId")
+    void deleteBySectionId(@Param("sectionId") String sectionId);
+
+    @Modifying
+    @Transactional
+    @Query("DELETE FROM LessonProgress lp WHERE lp.lesson.id = :lessonId")
+    void deleteByLessonId(@Param("lessonId") String lessonId);
 }

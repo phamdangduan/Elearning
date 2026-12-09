@@ -9,9 +9,9 @@ import com.example.Elearning.entity.Section;
 import com.example.Elearning.exception.AppException;
 import com.example.Elearning.exception.ErrorCode;
 import com.example.Elearning.mapper.SectionMapper;
+import com.example.Elearning.repository.LessonProgressRepository;
 import com.example.Elearning.repository.SectionRepository;
 import com.example.Elearning.security.CurrentUser;
-import com.example.Elearning.service.CourseService;
 import com.example.Elearning.service.SectionService;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -19,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -30,6 +31,7 @@ public class SectionServiceImpl implements SectionService {
 
     SectionMapper sectionMapper;
     SectionRepository sectionRepository;
+    LessonProgressRepository lessonProgressRepository;
     CourseServiceImpl courseService;
     CacheManager cacheManager;
 
@@ -77,12 +79,14 @@ public class SectionServiceImpl implements SectionService {
     }
 
     @Override
+    @Transactional
     public Void deleteSection(String sectionId,String instructorId) {
         var section = this.getSectionById(sectionId);
         if (!section.getCourse().getUser().getId().equals(instructorId)) {
             throw new AppException(ErrorCode.UNAUTHORIZED);
         }
         String courseId = section.getCourse().getId();
+        lessonProgressRepository.deleteBySectionId(sectionId);
         sectionRepository.delete(section);
         evictCourseCache(courseId);
         return null;

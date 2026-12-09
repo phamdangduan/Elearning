@@ -18,6 +18,12 @@ public class GenericSpecification<T> implements Specification<T> {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public Predicate toPredicate(Root<T> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
         try {
+            if (criteria.getKey().contains(".")
+                    && query != null
+                    && query.getResultType() != Long.class
+                    && query.getResultType() != long.class) {
+                query.distinct(true);
+            }
             Path<?> path = getPath(root, criteria.getKey());
             Class<?> type = path.getJavaType();
 

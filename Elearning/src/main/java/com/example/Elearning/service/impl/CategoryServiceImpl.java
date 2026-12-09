@@ -17,6 +17,7 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -84,6 +85,7 @@ public class CategoryServiceImpl implements CategoryService {
 
 
     @Override
+    @Transactional
     @Caching(evict = {
             @CacheEvict(value = "categories", allEntries = true),
             @CacheEvict(value = "courses", allEntries = true)
@@ -92,11 +94,29 @@ public class CategoryServiceImpl implements CategoryService {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOT_FOUND));
 
-        if (category.getIconPublicId() != null) {
-            fileStorageService.deleteFile(category.getIconPublicId());
+        String iconPublicId = category.getIconPublicId();
+
+        // Gỡ liên kết ở bảng trung gian course_categories trước khi xóa danh mục trong DB
+        if (category.getCourses() != null) {
+            category.getCourses().forEach(course -> {
+                if (course.getCategories() != null) {
+                    course.getCategories().remove(category);
+                }
+            });
+            category.getCourses().clear();
         }
 
+        // Xóa DB thành công trước rồi mới xóa ảnh trên Cloudinary (tránh mất ảnh nếu DB rollback)
         categoryRepository.delete(category);
+        categoryRepository.flush();
+
+        if (iconPublicId != null) {
+            try {
+                fileStorageService.deleteFile(iconPublicId);
+            } catch (Exception e) {
+                log.warn("Failed to delete category icon on Cloudinary ({}): {}", iconPublicId, e.getMessage());
+            }
+        }
         return null;
     }
 

@@ -111,6 +111,8 @@ public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, 
     Optional<PaymentRequest> findFirstByStudentIdAndCourseIdAndStatusOrderByCreatedAtDesc(
             String studentId, String courseId, PaymentStatus status);
 
+    boolean existsByCourseIdAndStatus(String courseId, PaymentStatus status);
+
     // Tìm các payment đã hết hạn (để auto-expire)
     List<PaymentRequest> findByStatusAndExpiredAtBefore(PaymentStatus status, LocalDateTime expiredAt);
 

@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -29,6 +30,7 @@ public class InstructorBankAccountServiceImpl implements InstructorBankAccountSe
     UserRepository userRepository;
 
     @Override
+    @Transactional
     public BankAccountResponse createBankAccount(String userId, CreateBankAccountRequest request) {
 
         var user = userRepository.findById(userId)
@@ -77,6 +79,7 @@ public class InstructorBankAccountServiceImpl implements InstructorBankAccountSe
     }
 
     @Override
+    @Transactional
     public BankAccountResponse updateBankAccount(String userId, String bankAccountId, UpdateBankAccountRequest request) {
         var bankAccount = bankAccountRepository.findById(bankAccountId)
                 .orElseThrow(() -> new AppException(ErrorCode.BANK_ACCOUNT_NOT_FOUND));
@@ -84,39 +87,41 @@ public class InstructorBankAccountServiceImpl implements InstructorBankAccountSe
             throw new AppException(ErrorCode.UNAUTHORIZED);
         }
 
-        if (!bankAccount.getAccountNumber().equals(request.getAccountNumber())) {
-            if (bankAccountRepository.existsByUserIdAndAccountNumber(userId, request.getAccountNumber())) {
-                throw new AppException(ErrorCode.BANK_ACCOUNT_ALREADY_EXISTS);
+        if (request.getAccountNumber() != null && !request.getAccountNumber().isBlank()) {
+            String newAccNum = request.getAccountNumber().trim();
+            if (!newAccNum.equals(bankAccount.getAccountNumber())) {
+                if (bankAccountRepository.existsByUserIdAndAccountNumber(userId, newAccNum)) {
+                    throw new AppException(ErrorCode.BANK_ACCOUNT_ALREADY_EXISTS);
+                }
+                bankAccount.setAccountNumber(newAccNum);
             }
         }
-        bankAccount.setBankName(request.getBankName());
-        bankAccount.setAccountNumber(request.getAccountNumber());
-        bankAccount.setAccountName(request.getAccountName());
+        if (request.getBankName() != null && !request.getBankName().isBlank()) {
+            bankAccount.setBankName(request.getBankName().trim());
+        }
+        if (request.getAccountName() != null && !request.getAccountName().isBlank()) {
+            bankAccount.setAccountName(request.getAccountName().trim());
+        }
         if (request.getQrCodeUrl() != null) {
             bankAccount.setQrCodeUrl(request.getQrCodeUrl());
         }
         if (request.getIsActive() != null) {
             bankAccount.setIsActive(request.getIsActive());
         }
-        if (Boolean.TRUE.equals(request.getIsPrimary()) && !bankAccount.getIsPrimary()) {
+        if (Boolean.TRUE.equals(request.getIsPrimary()) && !Boolean.TRUE.equals(bankAccount.getIsPrimary())) {
             bankAccountRepository.findByUserIdAndIsPrimaryTrue(userId)
                     .ifPresent(oldPrimary -> {
                         oldPrimary.setIsPrimary(false);
                         bankAccountRepository.save(oldPrimary);
                     });
             bankAccount.setIsPrimary(true);
-        } else if (Boolean.FALSE.equals(request.getIsPrimary()) && bankAccount.getIsPrimary()) {
-            List<InstructorBankAccount> allAccounts =
-                    bankAccountRepository.findByUserId(userId);
-            if (allAccounts.size() > 1) {
-                bankAccount.setIsPrimary(false);
-            }
         }
         var updated = bankAccountRepository.save(bankAccount);
         return bankAccountMapper.toResponse(updated);
     }
 
     @Override
+    @Transactional
     public void deleteBankAccount(String userId, String bankAccountId) {
         var bankAccount = bankAccountRepository.findById(bankAccountId)
                 .orElseThrow(() -> new AppException(ErrorCode.BANK_ACCOUNT_NOT_FOUND));
@@ -148,6 +153,7 @@ public class InstructorBankAccountServiceImpl implements InstructorBankAccountSe
     }
 
     @Override
+    @Transactional
     public BankAccountResponse setPrimaryBankAccount(String userId, String bankAccountId) {
         var bankAccount = bankAccountRepository.findById(bankAccountId)
                 .orElseThrow(() -> new AppException(ErrorCode.BANK_ACCOUNT_NOT_FOUND));

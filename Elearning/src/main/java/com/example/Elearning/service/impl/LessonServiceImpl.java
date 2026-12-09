@@ -7,12 +7,14 @@ import com.example.Elearning.entity.Lesson;
 import com.example.Elearning.exception.AppException;
 import com.example.Elearning.exception.ErrorCode;
 import com.example.Elearning.mapper.LessonMapper;
+import com.example.Elearning.repository.LessonProgressRepository;
 import com.example.Elearning.repository.LessonRepository;
 import com.example.Elearning.service.LessonService;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -23,6 +25,7 @@ public class LessonServiceImpl implements LessonService {
 
     LessonMapper lessonMapper;
     LessonRepository lessonRepository;
+    LessonProgressRepository lessonProgressRepository;
     SectionServiceImpl sectionService;
 
     @Override
@@ -41,6 +44,7 @@ public class LessonServiceImpl implements LessonService {
     }
 
     @Override
+    @Transactional
     public Void deleteLesson(String lessonId,String instructorId) {
         var lesson = this.getLessonById(lessonId);
 
@@ -48,6 +52,7 @@ public class LessonServiceImpl implements LessonService {
             throw new AppException(ErrorCode.UNAUTHORIZED);
         }
         String courseId = lesson.getSection().getCourse().getId();
+        lessonProgressRepository.deleteByLessonId(lessonId);
         lessonRepository.delete(lesson);
         sectionService.evictCourseCache(courseId);
         return null;

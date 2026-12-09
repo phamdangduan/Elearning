@@ -142,6 +142,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 .pageSize(enrollmentPage.getSize())
                 .totalElement(enrollmentPage.getTotalElements())
                 .totalPages(enrollmentPage.getTotalPages())
+                .last(enrollmentPage.isLast())
                 .build();
     }
 
@@ -233,6 +234,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 .pageSize(enrollmentPage.getSize())
                 .totalPages(enrollmentPage.getTotalPages())
                 .totalElement(enrollmentPage.getTotalElements())
+                .last(enrollmentPage.isLast())
                 .content(responses)
                 .build();
     }

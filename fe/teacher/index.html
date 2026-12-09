@@ -348,9 +348,9 @@
             <i class="fas fa-home"></i>
             <span>Dashboard</span>
           </a>
-          <a href="analytics.html" class="nav-item">
-            <i class="fas fa-chart-line"></i>
-            <span>Thống kê</span>
+          <a href="bank-accounts.html" class="nav-item">
+            <i class="fas fa-university"></i>
+            <span>Tài khoản nhận tiền</span>
           </a>
 
           <span class="nav-group-label">Khóa học</span>
@@ -528,7 +528,7 @@
                 <div class="card-title">
                   <i class="fas fa-chart-bar"></i> Doanh thu theo khóa học
                 </div>
-                <a href="analytics.html" class="btn btn-outline btn-sm"
+                <a href="wallet.html" class="btn btn-outline btn-sm"
                   >Xem chi tiết</a
                 >
               </div>
@@ -971,16 +971,13 @@
 
       document.addEventListener("DOMContentLoaded", async () => {
         await loadDashboard();
-        // Animate numbers
+        // Chỉ chạy hiệu ứng đếm trên các ô số nguyên thuần, tránh ghi đè ô tiền tệ (#statRevenue: "1.5tr") và điểm đánh giá
         setTimeout(() => {
-          const numEls = {
-            statCourses: false,
-            statStudents: false,
-          };
-          document.querySelectorAll(".stat-value").forEach((el) => {
-            const raw = el.textContent;
-            const num = parseFloat(raw.replace(/[^\d.]/g, ""));
-            if (!isNaN(num) && num > 0) animateCount(el, num);
+          ["statCourses", "statStudents"].forEach((id) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const num = parseInt(el.textContent.replace(/[^\d]/g, ""), 10);
+            if (!isNaN(num) && num > 0) animateCount(el, num, false);
           });
         }, 200);
       });

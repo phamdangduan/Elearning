@@ -164,7 +164,7 @@
         <nav class="sidebar-nav">
             <span class="nav-group-label">Tổng quan</span>
             <a href="index.html" class="nav-item"><i class="fas fa-home"></i><span>Dashboard</span></a>
-            <a href="analytics.html" class="nav-item"><i class="fas fa-chart-line"></i><span>Thống kê</span></a>
+            <a href="bank-accounts.html" class="nav-item"><i class="fas fa-university"></i><span>Tài khoản nhận tiền</span></a>
             <span class="nav-group-label">Khóa học</span>
             <a href="courses.html" class="nav-item"><i class="fas fa-book-open"></i><span>Quản lý khóa học</span></a>
             <a href="courses.html?action=create" class="nav-item"><i class="fas fa-plus-circle"></i><span>Tạo khóa học mới</span></a>
@@ -565,37 +565,6 @@ async function loadBankAccount() {
             const accNameField = document.getElementById('fieldAccountName');
             if (accNameField) accNameField.value = bankAccountData.accountName;
         }
-    } else {
-    }
-}
-
-function displayCurrentQr(qrUrl) {
-    const img = document.getElementById('qrCurrentImg');
-    const placeholder = document.getElementById('qrPlaceholder');
-    const urlEl = document.getElementById('qrCurrentUrl');
-    const emptyEl = document.getElementById('qrCurrentEmpty');
-    const actionsEl = document.getElementById('qrCurrentActions');
-    
-    if (qrUrl) {
-        // Show image
-        img.src = qrUrl;
-        img.style.display = 'block';
-        placeholder.style.display = 'none';
-        
-        // Show URL and actions
-        urlEl.textContent = qrUrl;
-        urlEl.style.display = 'block';
-        emptyEl.style.display = 'none';
-        actionsEl.style.display = 'block';
-    } else {
-        // Show placeholder
-        img.style.display = 'none';
-        placeholder.style.display = 'flex';
-        
-        // Hide URL and actions
-        urlEl.style.display = 'none';
-        emptyEl.style.display = 'block';
-        actionsEl.style.display = 'none';
     }
 }
 
@@ -710,6 +679,7 @@ async function saveProfile() {
     const body = {
         firstName,
         lastName,
+        fullName: `${lastName} ${firstName}`.trim(),
         phone: document.getElementById('fieldPhone').value.trim() || null,
         dob: document.getElementById('fieldDob').value || null,
         address: document.getElementById('fieldAddress').value.trim() || null,
@@ -956,22 +926,14 @@ async function persistQrUrl(url) {
             };
             
             const res = await apiPut(`/bank-account/${bankAccountData.id}/update?userId=${TEACHER_ID}`, body);
-            
+            if (!res?.ok) {
+                throw new Error(res?.message || 'Không thể cập nhật mã QR');
+            }
             if (res?.result) {
                 bankAccountData = res.result;
             }
         } else {
-            // Tạo mới bank account - chỉ với QR code
-            const body = { 
-                qrCodeUrl: url,
-                isPrimary: true 
-            };
-            
-            const res = await apiPost(`/bank-account/create?userId=${TEACHER_ID}`, body);
-            
-            if (res?.result) {
-                bankAccountData = res.result;
-            }
+            throw new Error('Vui lòng thêm tài khoản ngân hàng ở mục Tài khoản nhận tiền trước khi lưu mã QR.');
         }
     } catch (err) {
         console.error('Error persisting QR:', err);
@@ -1026,14 +988,27 @@ async function deleteQr() {
     showToast('Đã xóa mã QR', 'info');
 }
 
-function changePassword() {
+async function changePassword() {
     const cur = document.getElementById('currentPwd').value;
     const nw = document.getElementById('newPwd').value;
     const cf = document.getElementById('confirmPwd').value;
     if (!cur || !nw || !cf) { showToast('Vui lòng điền đầy đủ thông tin', 'warning'); return; }
     if (nw !== cf) { showToast('Mật khẩu mới không khớp', 'error'); return; }
     if (nw.length < 6) { showToast('Mật khẩu phải ít nhất 6 ký tự', 'warning'); return; }
-    showToast('Tính năng đang phát triển', 'info');
+
+    const res = await apiPost(`/profile/change-password?userId=${TEACHER_ID}`, {
+        oldPassword: cur,
+        newPassword: nw
+    });
+    if (res?.ok) {
+        showToast('✅ Đổi mật khẩu thành công!', 'success');
+        ['currentPwd', 'newPwd', 'confirmPwd'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+    } else {
+        showToast('Không thể đổi mật khẩu: ' + (res?.message || 'Mật khẩu cũ không đúng'), 'error');
+    }
 }
 
 // ── Tabs chính (chỉ áp dụng cho [data-tab], không ảnh hưởng .qr-tab-btn) ──

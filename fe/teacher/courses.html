@@ -137,7 +137,7 @@
         <nav class="sidebar-nav">
             <span class="nav-group-label">Tổng quan</span>
             <a href="index.html" class="nav-item"><i class="fas fa-home"></i><span>Dashboard</span></a>
-            <a href="analytics.html" class="nav-item"><i class="fas fa-chart-line"></i><span>Thống kê</span></a>
+            <a href="bank-accounts.html" class="nav-item"><i class="fas fa-university"></i><span>Tài khoản nhận tiền</span></a>
             <span class="nav-group-label">Khóa học</span>
             <a href="courses.html" class="nav-item active"><i class="fas fa-book-open"></i><span>Quản lý khóa học</span></a>
             <a href="courses.html?action=create" class="nav-item"><i class="fas fa-plus-circle"></i><span>Tạo khóa học mới</span></a>
@@ -400,6 +400,7 @@
                     <label class="form-label">Loại nội dung</label>
                     <select class="form-select" id="lessonType">
                         <option value="VIDEO">🎬 Video</option>
+                        <option value="PDF">📄 PDF</option>
                         <option value="TEXT">📝 Tài liệu</option>
                         <option value="QUIZ">❓ Quiz</option>
                     </select>
@@ -602,16 +603,14 @@ function courseCardHTML(c) {
             </div>
             <div class="course-card-price">${(c.price||0).toLocaleString('vi-VN')}đ</div>
             <div class="course-card-actions">
-                <button class="btn btn-outline btn-sm" onclick="openCurriculum('${c.id}','${(c.title||'').replace(/'/g,"\\'")}')">
+                <button class="btn btn-outline btn-sm" onclick="openCurriculum('${c.id}')">
                     <i class="fas fa-list-ul"></i> Nội dung
                 </button>
                 <button class="btn btn-primary btn-sm" onclick="openEditModal('${c.id}')">
                     <i class="fas fa-edit"></i> Sửa
                 </button>
-                <button class="btn btn-outline btn-sm" onclick="publishCourse('${c.id}','${c.status}')" title="${c.status==='PUBLISHED'?'Gỡ publish':'Publish'}">
-                    <i class="fas fa-${c.status==='PUBLISHED'?'eye-slash':'rocket'}"></i>
-                </button>
-                <button class="btn btn-outline btn-sm" style="color:var(--teacher-red)" onclick="openDeleteModal('${c.id}','${(c.title||'').replace(/'/g,"\\'")}')">
+                ${c.status !== 'PUBLISHED' ? `<button class="btn btn-outline btn-sm" onclick="publishCourse('${c.id}')" title="Xuất bản khóa học"><i class="fas fa-rocket"></i></button>` : ''}
+                <button class="btn btn-outline btn-sm" style="color:var(--teacher-red)" onclick="openDeleteModal('${c.id}')">
                     <i class="fas fa-trash-alt"></i>
                 </button>
             </div>
@@ -637,9 +636,9 @@ function courseListItemHTML(c) {
         </div>
         <span class="badge ${statusInfo.cls}" style="flex-shrink:0">${statusInfo.txt}</span>
         <div class="course-list-actions">
-            <button class="btn btn-outline btn-sm" onclick="openCurriculum('${c.id}','${(c.title||'').replace(/'/g,"\\'")}')"><i class="fas fa-list-ul"></i></button>
+            <button class="btn btn-outline btn-sm" onclick="openCurriculum('${c.id}')"><i class="fas fa-list-ul"></i></button>
             <button class="btn btn-primary btn-sm" onclick="openEditModal('${c.id}')"><i class="fas fa-edit"></i> Sửa</button>
-            <button class="btn btn-outline btn-sm" style="color:var(--teacher-red)" onclick="openDeleteModal('${c.id}','${(c.title||'').replace(/'/g,"\\'")}')"><i class="fas fa-trash-alt"></i></button>
+            <button class="btn btn-outline btn-sm" style="color:var(--teacher-red)" onclick="openDeleteModal('${c.id}')"><i class="fas fa-trash-alt"></i></button>
         </div>
     </div>`;
 }
@@ -1053,23 +1052,22 @@ async function saveCourse() {
 }
 
 /* ─── Publish ─── */
-async function publishCourse(courseId, currentStatus) {
-    if (currentStatus === 'PUBLISHED') {
-        if (!confirm('Gỡ publish khóa học này?')) return;
-    }
+async function publishCourse(courseId) {
+    if (!confirm('Xuất bản khóa học này để học viên có thể đăng ký?')) return;
     const res = await apiPatch(`/course/${courseId}/publish?instructorId=${TEACHER_ID}`);
     if (res?.ok) {
-        showToast(currentStatus === 'PUBLISHED' ? 'Đã gỡ publish' : 'Đã publish khóa học!', 'success');
+        showToast('Đã xuất bản khóa học!', 'success');
         await loadCourses();
     } else {
-        showToast('Không thể thay đổi trạng thái: ' + (res?.message || 'Lỗi'), 'error');
+        showToast('Không thể xuất bản khóa học: ' + (res?.message || 'Lỗi'), 'error');
     }
 }
 
 /* ─── Delete ─── */
 function openDeleteModal(courseId, title) {
     deleteCourseId = courseId;
-    document.getElementById('deleteCourseTitle').textContent = title;
+    const resolvedTitle = title || (allCourses.find(c => c.id === courseId)?.title) || '';
+    document.getElementById('deleteCourseTitle').textContent = resolvedTitle;
     openModal('deleteModal');
 }
 document.addEventListener('click', e => {
@@ -1093,7 +1091,8 @@ async function deleteCourseConfirmed() {
 /* ─── Curriculum ─── */
 async function openCurriculum(courseId, title) {
     currentCurriculumCourseId = courseId;
-    document.getElementById('curriculumCourseTitle').textContent = title;
+    const resolvedTitle = title || (allCourses.find(c => c.id === courseId)?.title) || '';
+    document.getElementById('curriculumCourseTitle').textContent = resolvedTitle;
     document.getElementById('addSectionForm').style.display = 'none';
     openModal('curriculumModal');
     await loadSections(courseId);
@@ -1181,7 +1180,7 @@ function showAddSectionForm() {
 
 async function createSection() {
     const title = document.getElementById('newSectionTitle').value.trim();
-    if (!title) { showToast('Vui lòng nhập tên chương', 'warning'); return; }
+    if (!title || title.length < 3) { showToast('Tên chương phải có ít nhất 3 ký tự', 'warning'); return; }
 
     const data = await apiPost(`/section/created/${currentCurriculumCourseId}?instructorId=${TEACHER_ID}`, { title, orderIndex: 1 });
     if (data?.ok) {
@@ -1294,7 +1293,7 @@ async function openAddLesson(sectionId, skipOrderCalculation = false) {
 document.getElementById('saveLessonBtn')?.addEventListener('click', async () => {
     if (!currentSectionId) return;
     const title = document.getElementById('lessonTitle').value.trim();
-    if (!title) { showToast('Vui lòng nhập tên bài học', 'warning'); return; }
+    if (!title || title.length < 3) { showToast('Tên bài học phải có ít nhất 3 ký tự', 'warning'); return; }
     
     // Use uploaded video URL if available, otherwise use URL input
     const videoUrl = uploadedVideoUrl || document.getElementById('lessonVideoUrl').value.trim() || null;

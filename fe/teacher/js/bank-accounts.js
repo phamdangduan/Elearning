@@ -278,10 +278,14 @@ const API_BASE = 'http://localhost:8080';
                 if (file) handleQrUpload(file);
             });
 
-            // Logout
+            // Logout (gọi Api.logout để thu hồi refresh token trên server)
             document.getElementById('btnLogout').addEventListener('click', (e) => {
                 e.preventDefault();
-                localStorage.clear();
-                window.location.href = '../index.html';
+                if (window.Api && typeof Api.logout === 'function') {
+                    Api.logout();
+                } else {
+                    localStorage.clear();
+                    window.location.href = '../login.html';
+                }
             });
         });

@@ -63,15 +63,6 @@ function applyLandingNavAuth() {
                 .catch(err => console.warn("Failed to sync avatar in background", err));
             }
         }
-        
-        // Intercept "Khóa học" links to redirect to my-courses.html
-        const courseLinks = document.querySelectorAll('a.nav-link[href*="catalog.html"]');
-        courseLinks.forEach(link => {
-            link.addEventListener('click', (e) => {
-                e.preventDefault();
-                window.location.href = 'student/my-courses.html';
-            });
-        });
     } else {
         guest.hidden = false;
         logged.hidden = true;

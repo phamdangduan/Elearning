@@ -200,7 +200,8 @@ function renderCourse(data) {
     window.currentCourseData = data;
     document.getElementById('courseTitle').textContent = data.title;
     document.getElementById('courseDescShort').textContent = data.description || "Chưa có mô tả ngắn.";
-    document.getElementById('courseDescFull').innerHTML = data.description ? `<p>${data.description}</p>` : "<p>Không có thông tin chi tiết.</p>";
+    const esc = (s) => (window.Api && Api.escapeHtml ? Api.escapeHtml(s) : String(s || ''));
+    document.getElementById('courseDescFull').innerHTML = data.description ? `<p>${esc(data.description)}</p>` : "<p>Không có thông tin chi tiết.</p>";
     
     let thumbUrl = data.thumbnailUrl || data.thumbnail;
     if (thumbUrl) {
@@ -236,7 +237,11 @@ function renderCourse(data) {
         teacherName = data.instructor.email.split('@')[0];
     }
     
-    document.getElementById('instructorName').textContent = teacherName;
+    const instructorNameEl = document.getElementById('instructorName');
+    instructorNameEl.textContent = teacherName;
+    if (data.instructor && data.instructor.id) {
+        instructorNameEl.href = `instructor-profile.html?id=${encodeURIComponent(data.instructor.id)}`;
+    }
     const instructorNameBox = document.getElementById('instructorNameBox');
     if(instructorNameBox) instructorNameBox.textContent = teacherName;
     
@@ -344,11 +349,13 @@ async function loadReviews(courseId) {
                     }
                 }
                 
-                let avatarHtml = `<div class="cd-review-avatar">${review.userName.charAt(0).toUpperCase()}</div>`;
+                const esc = (s) => (window.Api && Api.escapeHtml ? Api.escapeHtml(s) : String(s || ''));
+                const safeUserName = esc(review.userName || 'Học viên');
+                let avatarHtml = `<div class="cd-review-avatar">${safeUserName.charAt(0).toUpperCase()}</div>`;
                 if (review.avatar) {
                     let avtUrl = review.avatar;
                     if (!avtUrl.startsWith('http')) avtUrl = `${API_BASE}/uploads/${avtUrl}`;
-                    avatarHtml = `<div class="cd-review-avatar"><img src="${avtUrl}"></div>`;
+                    avatarHtml = `<div class="cd-review-avatar"><img src="${esc(avtUrl)}"></div>`;
                 }
                 
                 const dateText = new Date(review.createdAt).toLocaleDateString('vi-VN');
@@ -358,12 +365,12 @@ async function loadReviews(courseId) {
                         <div class="cd-review-header">
                             ${avatarHtml}
                             <div class="cd-review-meta">
-                                <div class="cd-review-name">${review.userName} <span class="cd-review-date">${dateText}</span></div>
+                                <div class="cd-review-name">${safeUserName} <span class="cd-review-date">${dateText}</span></div>
                                 <div class="cd-review-stars">${stars}</div>
                             </div>
                         </div>
                         <div class="cd-review-body">
-                            ${review.comment || "Không có bình luận."}
+                            ${esc(review.comment || "Không có bình luận.")}
                         </div>
                     </div>
                 `;

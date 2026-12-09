@@ -345,7 +345,53 @@
     loadCount();
   }
 
-  document.addEventListener('DOMContentLoaded', initNotifications);
+  // Đồng bộ link trong dropdown tài khoản (#navLoggedIn .user-dropdown-menu) theo đúng vai trò
+  function syncRoleDropdown() {
+    const role = localStorage.getItem('userRole');
+    const menu = document.querySelector('#navLoggedIn .user-dropdown-menu');
+    if (!menu || !role) return;
 
-  window.Api = { BASE, logout, requireRole, goLogin, clearAuth, errorHtml, emptyHtml, errorMessage };
+    const prefix = rootPrefix();
+    let itemsHtml = '';
+    if (role === 'TEACHER' || role === 'INSTRUCTOR') {
+      itemsHtml = `
+        <a href="${prefix}teacher/index.html" class="dropdown-item"><i class="fas fa-chalkboard-teacher"></i> Bảng điều khiển GV</a>
+        <a href="${prefix}teacher/courses.html" class="dropdown-item"><i class="fas fa-book"></i> Quản lý khóa học</a>
+        <a href="${prefix}teacher/profile.html" class="dropdown-item"><i class="fas fa-user-circle"></i> Hồ sơ giảng viên</a>
+      `;
+    } else if (role === 'ADMIN') {
+      itemsHtml = `
+        <a href="${prefix}admin/index.html" class="dropdown-item"><i class="fas fa-shield-alt"></i> Trang Quản trị</a>
+        <a href="${prefix}admin/users.html" class="dropdown-item"><i class="fas fa-users"></i> Quản lý người dùng</a>
+        <a href="${prefix}admin/courses.html" class="dropdown-item"><i class="fas fa-book"></i> Quản lý khóa học</a>
+      `;
+    } else if (role === 'STUDENT') {
+      itemsHtml = `
+        <a href="${prefix}student/my-courses.html" class="dropdown-item"><i class="fas fa-graduation-cap"></i> Khóa học của tôi</a>
+        <a href="${prefix}student/profile.html" class="dropdown-item"><i class="fas fa-user-circle"></i> Hồ sơ cá nhân</a>
+        <a href="${prefix}student/settings.html" class="dropdown-item"><i class="fas fa-cog"></i> Cài đặt</a>
+        <a href="${prefix}student/payments.html" class="dropdown-item"><i class="fas fa-credit-card"></i> Lịch sử thanh toán</a>
+      `;
+    } else {
+      return;
+    }
+
+    const logoutEl = menu.querySelector('#logoutBtn, #landingLogoutBtn, #dropdownLogout');
+    const logoutId = logoutEl ? logoutEl.id : 'landingLogoutBtn';
+    menu.innerHTML = `${itemsHtml}<div class="dropdown-divider"></div><a class="dropdown-item" id="${logoutId}" style="color: #ef4444; cursor: pointer;"><i class="fas fa-sign-out-alt" style="color: #ef4444;"></i> Đăng xuất</a>`;
+    const newLogout = menu.querySelector(`#${logoutId}`);
+    if (newLogout) {
+      newLogout.addEventListener('click', (e) => {
+        e.preventDefault();
+        logout();
+      });
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    syncRoleDropdown();
+    initNotifications();
+  });
+
+  window.Api = { BASE, logout, requireRole, goLogin, clearAuth, errorHtml, emptyHtml, errorMessage, escapeHtml };
 })();

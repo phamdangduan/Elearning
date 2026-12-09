@@ -371,7 +371,8 @@
                     } else {
                         renderAvatar('');
                         // Fetch ngầm nếu chưa có cache
-                        fetch(`${API_BASE}/profile/me?userId=${uid}`, {
+                        const apiBase = window.Api ? Api.BASE : 'http://localhost:8080';
+                        fetch(`${apiBase}/profile/me?userId=${uid}`, {
                             headers: { 'Authorization': `Bearer ${token}` }
                         })
                         .then(res => {

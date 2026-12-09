@@ -119,10 +119,11 @@ async function searchCatalog(keyword = '', categoryId = '') {
             return;
         }
         
+        const esc = (s) => (window.Api && Api.escapeHtml ? Api.escapeHtml(s) : String(s || ''));
         grid.innerHTML = courses.map((c, i) => `
-            <div class="course-card" onclick="location.href='course-detail.html?id=${c.id}'">
+            <div class="course-card" onclick="location.href='course-detail.html?id=${encodeURIComponent(c.id)}'">
                 <div class="course-thumb">
-                    <img src="${c.thumbnailUrl || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=500&q=80'}" alt="${c.title}" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=500&q=80'">
+                    <img src="${esc(c.thumbnailUrl || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=500&q=80')}" alt="${esc(c.title)}" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=500&q=80'">
                     ${i === 0 ? '<span class="course-badge hot">Bán chạy</span>' : (i === 1 ? '<span class="course-badge">Mới</span>' : '')}
                 </div>
                 <div class="course-body">
@@ -133,17 +134,31 @@ async function searchCatalog(keyword = '', categoryId = '') {
                         <span class="score">${(c.averageRating || 5).toFixed(1)}</span>
                         <span class="count">(${c.totalEnrollments || 0})</span>
                     </div>
-                    <h3 class="course-title">${c.title}</h3>
+                    <h3 class="course-title">${esc(c.title)}</h3>
                     <div class="course-instructor">
-                        <i class="fas fa-user-circle"></i> <span>${c.instructorName || 'Giảng viên'}</span>
+                        <i class="fas fa-user-circle"></i> <span>${esc(c.instructorName || 'Giảng viên')}</span>
                     </div>
                     <div class="course-footer">
                         <span class="course-price ${!c.price ? 'free' : ''}">${c.price ? c.price.toLocaleString('vi-VN') + 'đ' : 'Miễn phí'}</span>
-                        <div class="course-cart-btn" onclick="event.stopPropagation(); addToCart('\${c.id}', '\${c.title.replace(/\'/g, &quot;\\\\'&quot;)}', \${c.price || 0}, '\${c.thumbnailUrl || &quot;&quot;}', '\${(c.instructorName || &quot;Giảng viên&quot;).replace(/\'/g, &quot;\\\\'&quot;)}')"><i class="fas fa-shopping-cart"></i></div>
+                        <div class="course-cart-btn"
+                             data-id="${esc(c.id)}"
+                             data-title="${esc(c.title || '')}"
+                             data-price="${Number(c.price) || 0}"
+                             data-thumb="${esc(c.thumbnailUrl || '')}"
+                             data-instructor="${esc(c.instructorName || 'Giảng viên')}"><i class="fas fa-shopping-cart"></i></div>
                     </div>
                 </div>
             </div>
         `).join('');
+
+        grid.querySelectorAll('.course-cart-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (typeof addToCart === 'function') {
+                    addToCart(btn.dataset.id, btn.dataset.title, Number(btn.dataset.price) || 0, btn.dataset.thumb, btn.dataset.instructor);
+                }
+            });
+        });
     } catch (e) {
         console.error('Catalog search error:', e);
         grid.innerHTML = Api.errorHtml();

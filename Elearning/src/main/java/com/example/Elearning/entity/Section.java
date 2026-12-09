@@ -23,6 +23,7 @@ public class Section {
     @JoinColumn(name = "course_id")
     Course course;
     @OneToMany(mappedBy = "section", cascade = CascadeType.ALL)
+    @OrderBy("orderIndex ASC")
     List<Lesson> lessons;
     @Column(nullable = false, length = 255)
     String title;

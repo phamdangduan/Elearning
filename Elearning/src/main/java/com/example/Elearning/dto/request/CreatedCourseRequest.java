@@ -1,10 +1,10 @@
 package com.example.Elearning.dto.request;
 
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
-import org.hibernate.validator.constraints.URL;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -25,6 +25,7 @@ public class CreatedCourseRequest {
 
     String thumbnailUrl;  // Removed @URL validation to allow empty string or null
 
+    @DecimalMin(value = "0.0", inclusive = true, message = "Price must be non-negative")
     BigDecimal price;
 
     @NonNull

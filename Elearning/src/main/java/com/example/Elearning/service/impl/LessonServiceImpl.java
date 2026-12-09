@@ -33,8 +33,8 @@ public class LessonServiceImpl implements LessonService {
         }
         var lesson = lessonMapper.toEntity(request);
         lesson.setSection(section);
-        var orderIndex = lessonRepository.countBySectionId(sectionId);
-        lesson.setOrderIndex(orderIndex);
+        int nextOrderIndex = lessonRepository.findMaxOrderIndexBySectionId(sectionId) + 1;
+        lesson.setOrderIndex(nextOrderIndex);
         var saved = lessonRepository.save(lesson);
         sectionService.evictCourseCache(section.getCourse().getId());
         return lessonMapper.toResponse(saved);
@@ -59,7 +59,21 @@ public class LessonServiceImpl implements LessonService {
         if (!lesson.getSection().getCourse().getUser().getId().equals(instructorId)) {
             throw new AppException(ErrorCode.UNAUTHORIZED);
         }
-        lesson.setTitle(request.getTitle());
+        if (request.getTitle() != null && !request.getTitle().isBlank()) {
+            lesson.setTitle(request.getTitle().trim());
+        }
+        if (request.getContentType() != null) {
+            lesson.setContentType(request.getContentType());
+        }
+        if (request.getContentUrl() != null) {
+            lesson.setContentUrl(request.getContentUrl());
+        }
+        if (request.getDurationInSeconds() != null) {
+            lesson.setDurationInSeconds(request.getDurationInSeconds());
+        }
+        if (request.getOrderIndex() != null) {
+            lesson.setOrderIndex(request.getOrderIndex());
+        }
         var saved = lessonRepository.save(lesson);
         sectionService.evictCourseCache(lesson.getSection().getCourse().getId());
         return lessonMapper.toResponse(saved);

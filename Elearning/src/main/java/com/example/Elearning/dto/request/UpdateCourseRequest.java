@@ -1,5 +1,6 @@
 package com.example.Elearning.dto.request;
 
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,6 +23,7 @@ public class UpdateCourseRequest {
     @Size(max = 2000, message = "Description must be less than 2000 characters")
     String description;
     
+    @DecimalMin(value = "0.0", inclusive = true, message = "Price must be non-negative")
     BigDecimal price;
 
     List<String> categoryIds;

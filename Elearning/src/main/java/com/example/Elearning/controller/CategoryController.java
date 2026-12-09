@@ -34,7 +34,7 @@ public class CategoryController {
     @PostMapping(value = "/create", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     ApiResponse<CategoryResponse> createCategory(
             @RequestPart("category") @Valid CategoryRequest request,
-            @RequestParam String id,
+            @RequestParam(required = false) String id,
             @RequestPart(value = "icon", required = false) MultipartFile iconFile) {
         return ApiResponse.ok(categoryService.createCategory(request, id, iconFile), SuccessCode.CATEGORY_CREATED);
     }

@@ -7,15 +7,17 @@ import com.example.Elearning.dto.response.CourseResponse;
 import com.example.Elearning.dto.response.CreatedCourseResponse;
 import com.example.Elearning.entity.Category;
 import com.example.Elearning.entity.Course;
+import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
+import org.mapstruct.NullValuePropertyMappingStrategy;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = {SectionMapper.class})
 public interface CourseMapper {
     Course toEntity(CreatedCourseRequest createdCourseRequest);
 
@@ -38,6 +40,7 @@ public interface CourseMapper {
     @Mapping(target = "categoryNames", expression = "java(mapCategoriesToNames(course.getCategories()))")
     CourseDetailResponse toCourseDetailResponse(Course course);
 
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateEntity(@MappingTarget Course course, UpdateCourseRequest request);
 
     default List<String> mapCategoriesToIds(List<Category> categories) {

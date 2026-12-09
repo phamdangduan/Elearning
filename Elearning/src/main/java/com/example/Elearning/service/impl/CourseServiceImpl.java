@@ -239,24 +239,22 @@ public class CourseServiceImpl implements CourseService {
         
         log.info("Found user: {} ({})", user.getUserName(), user.getId());
         course.setUser(user);
-        
-        // Generate UUID for course
-        course.setId(java.util.UUID.randomUUID().toString());
-        
+
         // Set default status if not set
         if (course.getStatus() == null) {
             course.setStatus(CourseStatus.DRAFT);
         }
-        
+
         // Set timestamps
         course.setCreatedAt(LocalDateTime.now());
         course.setUpdatedAt(LocalDateTime.now());
-        
-        courseRepository.save(course);
-        log.info("Created course {} for user {} with thumbnail: {}", 
-                course.getId(), userId, course.getThumbnailUrl());
-        
-        return courseMapper.toResponseCreated(course);
+
+        // Để Hibernate sinh UUID qua @GeneratedValue và hứng bản ghi đã lưu để trả đúng ID thật trong DB
+        Course saved = courseRepository.save(course);
+        log.info("Created course {} for user {} with thumbnail: {}",
+                saved.getId(), userId, saved.getThumbnailUrl());
+
+        return courseMapper.toResponseCreated(saved);
     }
 
     public Course getCourseById(String id) {

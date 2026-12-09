@@ -175,8 +175,12 @@ class SepayWebhookServiceTest {
         assertEquals(CODE, service.extractReferenceCode(null, "MBVCB.3278907687.EDUAB23CD45.CT tu 0123"));
         assertEquals(CODE, service.extractReferenceCode(null, "eduab23cd45 thanh toan"));
         assertEquals(CODE, service.extractReferenceCode(null, "EDU-AB23-CD45"));
+        assertEquals(CODE, service.extractReferenceCode(null, "CK EDUVN EDU-AB23-CD45"));
+        assertEquals(CODE, service.extractReferenceCode(null, "CONG TY ELEARNING EDUVN EDUAB23CD45"));
+        assertEquals(CODE, service.extractReferenceCode(null, "EDUCATION EDUAB23CD45"));
         assertEquals(CODE, service.extractReferenceCode(CODE, "noi dung bi cat"));
         assertNull(service.extractReferenceCode(null, "PAY-1234-5678-123456"));
+        assertNull(service.extractReferenceCode(null, "CK EDUVN thanh toan hoc phi"));
     }
 
     @Test

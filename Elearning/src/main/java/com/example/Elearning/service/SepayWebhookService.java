@@ -142,22 +142,29 @@ public class SepayWebhookService {
 
     /** Ưu tiên field "code" của SePay, sau đó quét nội dung chuyển khoản. */
     String extractReferenceCode(String sepayCode, String content) {
-        String prefix = paymentProperties.getReferencePrefix().toUpperCase();
-        Pattern pattern = Pattern.compile(Pattern.quote(prefix) + "[A-Z0-9]{" + ReferenceCodeGenerator.RANDOM_LENGTH + "}");
+        String prefix = Pattern.quote(paymentProperties.getReferencePrefix().toUpperCase());
+        String alphabet = "[" + ReferenceCodeGenerator.ALPHABET_STRING + "]";
+        int len = ReferenceCodeGenerator.RANDOM_LENGTH;
+
+        // 1. Khớp chính xác mã liền nhau theo ranh giới từ (tránh bắt nhầm "EDUVN..." hay "EDUCATION...")
+        Pattern exactPattern = Pattern.compile("(?<![A-Z0-9])" + prefix + alphabet + "{" + len + "}(?![A-Z0-9])");
+        // 2. Khớp mã bị ngân hàng chèn dấu '-', '_', '.' hoặc khoảng trắng ở giữa (vd: "CK EDUVN EDU-AB23-CD45")
+        Pattern separatedPattern = Pattern.compile("(?<![A-Z0-9])" + prefix + "(?:[-_.\\s]?" + alphabet + "){" + len + "}(?![A-Z0-9])");
 
         for (String candidate : new String[]{sepayCode, content}) {
             if (candidate == null || candidate.isBlank()) {
                 continue;
             }
             String upper = candidate.toUpperCase();
-            Matcher m = pattern.matcher(upper);
+
+            Matcher m = exactPattern.matcher(upper);
             if (m.find()) {
                 return m.group();
             }
-            // Một số ngân hàng chèn dấu cách/gạch vào giữa nội dung → thử lại sau khi bỏ ký tự đặc biệt
-            m = pattern.matcher(upper.replaceAll("[^A-Z0-9]", ""));
+
+            m = separatedPattern.matcher(upper);
             if (m.find()) {
-                return m.group();
+                return m.group().replaceAll("[^A-Z0-9]", "");
             }
         }
         return null;

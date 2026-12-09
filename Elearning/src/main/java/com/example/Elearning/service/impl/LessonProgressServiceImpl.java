@@ -7,6 +7,7 @@ import com.example.Elearning.exception.AppException;
 import com.example.Elearning.exception.ErrorCode;
 import com.example.Elearning.repository.EnrollmentRepository;
 import com.example.Elearning.repository.LessonProgressRepository;
+import com.example.Elearning.repository.LessonRepository;
 import com.example.Elearning.service.LessonProgressService;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -16,8 +17,6 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.UUID;
 import com.example.Elearning.entity.User;
-import com.example.Elearning.entity.Course;
-import com.example.Elearning.entity.Section;
 import com.example.Elearning.entity.Lesson;
 
 
@@ -28,46 +27,41 @@ import com.example.Elearning.entity.Lesson;
 public class LessonProgressServiceImpl implements LessonProgressService {
     LessonProgressRepository lessonProgressRepository;
     EnrollmentRepository enrollmentRepository;
+    LessonRepository lessonRepository;
 
     @Override
     public Void completeLesson(String userId, CompleteLessonRequest request) {
-        // 1. Kiểm tra đã complete chưa
-        if (lessonProgressRepository.existsByUser_IdAndLesson_Id(userId, request.getLessonId())) {
-            return null;
-        }
-
-        // 2. Kiểm tra đã enroll chưa
+        // 1. Kiểm tra đã enroll vào khóa học chưa
         boolean isEnrolled = enrollmentRepository.existsByUser_IdAndCourse_Id(userId, request.getCourseId());
-
         if (!isEnrolled) {
             throw new AppException(ErrorCode.REGISTERED);
         }
 
-        // 3. ✅ Tạo LessonProgress đúng cách
+        // 2. Xác thực bài học thuộc đúng chương và khóa học (chặn bơm tiến độ giả từ khóa khác)
+        Lesson lesson = lessonRepository.findById(request.getLessonId())
+                .orElseThrow(() -> new AppException(ErrorCode.LESSON_NOT_FOUND));
+        if (lesson.getSection() == null
+                || !lesson.getSection().getId().equals(request.getSectionId())
+                || lesson.getSection().getCourse() == null
+                || !lesson.getSection().getCourse().getId().equals(request.getCourseId())) {
+            throw new AppException(ErrorCode.INVALID_PARAMETER);
+        }
+
+        // 3. Nếu đã hoàn thành bài này rồi thì bỏ qua (idempotent)
+        if (lessonProgressRepository.existsByUser_IdAndLesson_Id(userId, request.getLessonId())) {
+            return null;
+        }
+
+        // 4. Lưu tiến độ bài học
         LessonProgress progress = new LessonProgress();
         progress.setId(UUID.randomUUID().toString());
 
-        // Tạo User object (proxy)
         User user = new User();
         user.setId(userId);
-        progress.setUser(user);  // ✅ Set object, không phải String
-
-        // Tạo Course object (proxy)
-        Course course = new Course();
-        course.setId(request.getCourseId());
-        progress.setCourse(course);
-
-        // Tạo Section object (proxy)
-        Section section = new Section();
-        section.setId(request.getSectionId());
-        progress.setSection(section);
-
-        // Tạo Lesson object (proxy)
-        Lesson lesson = new Lesson();
-        lesson.setId(request.getLessonId());
+        progress.setUser(user);
+        progress.setCourse(lesson.getSection().getCourse());
+        progress.setSection(lesson.getSection());
         progress.setLesson(lesson);
-
-        // completeAt sẽ tự động set trong @PrePersist
 
         lessonProgressRepository.save(progress);
 

@@ -89,11 +89,18 @@ public class PaymentRequestServiceImpl implements PaymentRequestService {
     @Override
     @Transactional
     public PaymentRequestResponse createPaymentRequest(String studentId, CreatePaymentRequest request) {
-        // 1. Validate course exists và đang mở bán
+        // 1. Validate course exists, đang mở bán và giảng viên còn hoạt động
         var course = courseRepository.findById(request.getCourseId())
                 .orElseThrow(() -> new AppException(ErrorCode.COURSE_NOT_FOUND));
-        if (course.getStatus() != CourseStatus.PUBLISHED) {
+        if (course.getStatus() != CourseStatus.PUBLISHED
+                || course.getUser() == null
+                || course.getUser().getStatus() != com.example.Elearning.enums.UserStatus.ACTIVE) {
             throw new AppException(ErrorCode.COURSE_NOT_FOUND);
+        }
+
+        // Không cho giảng viên tự mua khóa học của chính mình
+        if (course.getUser().getId().equals(studentId)) {
+            throw new AppException(ErrorCode.UNAUTHORIZED);
         }
 
         // 2. Check course price > 0
@@ -109,7 +116,8 @@ public class PaymentRequestServiceImpl implements PaymentRequestService {
         // 4. Đơn PENDING còn hạn → báo trùng (FE sẽ dùng lại đơn đó). Đơn PENDING đã quá hạn
         //    nhưng scheduler chưa kịp quét → đánh dấu EXPIRED để tạo đơn mới.
         var existingPayment = paymentRequestRepository
-                .findByStudentIdAndCourseIdAndStatus(studentId, request.getCourseId(), PaymentStatus.PENDING);
+                .findFirstByStudentIdAndCourseIdAndStatusOrderByCreatedAtDesc(
+                        studentId, request.getCourseId(), PaymentStatus.PENDING);
         if (existingPayment.isPresent()) {
             PaymentRequest existing = existingPayment.get();
             if (existing.getExpiredAt() != null && existing.getExpiredAt().isAfter(LocalDateTime.now())) {

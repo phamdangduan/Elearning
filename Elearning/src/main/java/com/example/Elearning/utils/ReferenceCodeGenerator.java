@@ -13,7 +13,8 @@ import java.security.SecureRandom;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ReferenceCodeGenerator {
 
-    private static final char[] ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789".toCharArray();
+    public static final String ALPHABET_STRING = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    private static final char[] ALPHABET = ALPHABET_STRING.toCharArray();
     private static final SecureRandom RANDOM = new SecureRandom();
 
     public static final int RANDOM_LENGTH = 8;

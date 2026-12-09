@@ -10,6 +10,8 @@ import com.example.Elearning.entity.Course;
 import com.example.Elearning.entity.Enrollment;
 import com.example.Elearning.entity.User;
 import com.example.Elearning.enums.CourseStatus;
+import com.example.Elearning.enums.PaymentStatus;
+import com.example.Elearning.enums.UserStatus;
 import com.example.Elearning.exception.AppException;
 import com.example.Elearning.exception.ErrorCode;
 import com.example.Elearning.mapper.EnrollmentMapper;
@@ -19,12 +21,12 @@ import com.example.Elearning.service.EnrollmentService;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
-import org.hibernate.exception.DataException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -40,6 +42,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     CourseEnrollmentService courseEnrollmentService;
     LessonRepository lessonRepository;
     LessonProgressRepository lessonProgressRepository;
+    PaymentRequestRepository paymentRequestRepository;
 
 
     @Override
@@ -56,9 +59,15 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 .orElseThrow(() ->
                         new AppException(ErrorCode.COURSE_NOT_FOUND));
 
-        // Chỉ khóa học đã publish mới được đăng ký
-        if (course.getStatus() != CourseStatus.PUBLISHED) {
+        // Chỉ khóa học đã publish và giảng viên đang hoạt động mới được đăng ký
+        if (course.getStatus() != CourseStatus.PUBLISHED
+                || course.getUser() == null
+                || course.getUser().getStatus() != UserStatus.ACTIVE) {
             throw new AppException(ErrorCode.COURSE_NOT_FOUND);
+        }
+        // Không cho giảng viên tự đăng ký khóa học của chính mình
+        if (course.getUser().getId().equals(enrollmentRequest.getUserId())) {
+            throw new AppException(ErrorCode.UNAUTHORIZED);
         }
         // Khóa có phí chỉ được ghi danh khi thanh toán được xác nhận
         // (PaymentSettlementService — webhook SePay hoặc admin), không qua endpoint này
@@ -101,7 +110,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                     double progress = 0.0;
                     if (totalLessons != null && totalLessons > 0) {
                         long completed = completedLessons != null ? completedLessons : 0;
-                        progress = (completed * 100.0) / totalLessons;
+                        progress = Math.min(100.0, (completed * 100.0) / totalLessons);
                         progress = Math.round(progress * 100.0) / 100.0;
                     }
 
@@ -157,6 +166,16 @@ public class EnrollmentServiceImpl implements EnrollmentService {
             } else {
                 paymentStatus = "CONFIRMED";
             }
+        } else {
+            var pendingOpt = paymentRequestRepository
+                    .findFirstByStudentIdAndCourseIdAndStatusOrderByCreatedAtDesc(
+                            user.getId(), course.getId(), PaymentStatus.PENDING);
+            if (pendingOpt.isPresent()) {
+                var pending = pendingOpt.get();
+                if (pending.getExpiredAt() == null || pending.getExpiredAt().isAfter(LocalDateTime.now())) {
+                    paymentStatus = PaymentStatus.PENDING.name();
+                }
+            }
         }
 
         return EnrollmentStatusResponse.builder()
@@ -188,11 +207,13 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                     double progress = 0.0;
                     if (totalLessons != null && totalLessons > 0) {
                         long completed = completedLessons != null ? completedLessons : 0;
-                        progress = (completed * 100.0) / totalLessons;
+                        progress = Math.min(100.0, (completed * 100.0) / totalLessons);
                         progress = Math.round(progress * 100.0) / 100.0;
                     }
 
                     response.setProgress(progress);
+                    response.setCompletedLessons(completedLessons != null ? completedLessons.intValue() : 0);
+                    response.setTotalLessons(totalLessons != null ? totalLessons.intValue() : 0);
 
                     // Set student name (thay vì instructor name), email, and avatar
                     if (enrollment.getUser() != null) {

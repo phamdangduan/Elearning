@@ -107,8 +107,9 @@ public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, 
     // Lấy tất cả payment requests của instructor
     List<PaymentRequest> findByInstructorIdOrderByCreatedAtDesc(String instructorId);
 
-    // Check xem học sinh có payment PENDING cho course này không
-    Optional<PaymentRequest> findByStudentIdAndCourseIdAndStatus(String studentId, String courseId, PaymentStatus status);
+    // Check xem học sinh có payment PENDING mới nhất cho course này không (tránh lỗi IncorrectResultSize nếu click đúp)
+    Optional<PaymentRequest> findFirstByStudentIdAndCourseIdAndStatusOrderByCreatedAtDesc(
+            String studentId, String courseId, PaymentStatus status);
 
     // Tìm các payment đã hết hạn (để auto-expire)
     List<PaymentRequest> findByStatusAndExpiredAtBefore(PaymentStatus status, LocalDateTime expiredAt);

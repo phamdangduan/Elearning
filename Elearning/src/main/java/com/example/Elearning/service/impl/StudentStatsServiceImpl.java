@@ -76,11 +76,11 @@ public class StudentStatsServiceImpl implements StudentStatsService {
         Long completedLessons = lessonProgressRepository
                 .countCompletedLessonsByCourse(studentId, courseId);
 
-        // Tính % tiến độ
+        // Tính % tiến độ (chặn trần tối đa 100%)
         double progressPercentage = 0.0;
-        if (totalLessons > 0) {
-            progressPercentage = (completedLessons * 100.0) / totalLessons;
-            // Làm tròn 2 chữ số thập phân
+        if (totalLessons != null && totalLessons > 0) {
+            long completed = completedLessons != null ? completedLessons : 0;
+            progressPercentage = Math.min(100.0, (completed * 100.0) / totalLessons);
             progressPercentage = Math.round(progressPercentage * 100.0) / 100.0;
         }
 

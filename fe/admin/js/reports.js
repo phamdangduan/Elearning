@@ -115,11 +115,31 @@ document.addEventListener('DOMContentLoaded', () => {
   renderTopCourses();
   renderTopInstructors();
   renderCategories();
-  // Animate KPI numbers
+  // Animate KPI numbers (giữ nguyên hậu tố "tr" và số thập phân ở điểm đánh giá)
   setTimeout(()=>{
     document.querySelectorAll('.stat-value').forEach(el=>{
-      const raw = parseFloat(el.textContent.replace(/[^0-9.]/g,''));
-      if(!isNaN(raw)&&raw>0) animateCount(el,raw);
+      const text = (el.textContent || '').trim();
+      const match = text.match(/^([\d.,]+)(.*)$/);
+      if (!match) return;
+      const numStr = match[1].replace(/,/g, '');
+      const suffix = match[2] || '';
+      const raw = parseFloat(numStr);
+      const isFloat = numStr.includes('.');
+      if (!isNaN(raw) && raw > 0) {
+        if (!suffix && !isFloat) {
+          animateCount(el, raw);
+        } else {
+          const duration = 600;
+          const start = performance.now();
+          (function step(now) {
+            const p = Math.min((now - start) / duration, 1);
+            const ease = 1 - Math.pow(1 - p, 3);
+            const cur = raw * ease;
+            el.textContent = (isFloat ? cur.toFixed(1) : Math.floor(cur).toLocaleString('vi-VN')) + suffix;
+            if (p < 1) requestAnimationFrame(step);
+          })(start);
+        }
+      }
     });
   },200);
 });

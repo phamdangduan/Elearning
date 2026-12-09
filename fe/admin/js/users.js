@@ -25,8 +25,8 @@ async function loadUsers() {
     }
 
     try {
-        // Get all courses from backend to calculate teacher's courses count
-        const coursesData = await apiGet('/course/search?page=0&size=1000');
+        // Lấy toàn bộ khóa học (kể cả DRAFT/ARCHIVED) để đếm đủ số khóa học của từng giảng viên
+        const coursesData = await apiGet('/course/search/admin?page=0&size=1000');
         allCourses = coursesData?.result?.content || [];
     } catch (error) {
         console.error('[Users] Error loading courses for count:', error);
@@ -134,9 +134,13 @@ function applyFilter() {
         list = list.filter(u => u.role === role);
     }
     
-    // Status filter
+    // Status filter (khớp với enum UserStatus của BE: ACTIVE, BANNED, INACTIVE)
     if (status) {
-        list = list.filter(u => u.status === status);
+        if (status === 'LOCKED') {
+            list = list.filter(u => ['LOCKED', 'BANNED', 'INACTIVE'].includes(u.status));
+        } else {
+            list = list.filter(u => u.status === status);
+        }
     }
     
     // Sort

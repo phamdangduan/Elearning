@@ -192,9 +192,9 @@ function initDropdowns() {
 
 /* ── Nav user init ── */
 async function initNavUser() {
-  // Admin user display — use stored name or default
-  const name = localStorage.getItem('adminName') || 'Quản trị viên';
-  const avatar = localStorage.getItem('adminAvatar') || null;
+  // Hiển thị đúng tên và avatar thật của Admin từ localStorage (auth.js lưu vào userName/userAvatar)
+  const name = localStorage.getItem('adminName') || localStorage.getItem('userName') || 'Quản trị viên';
+  const avatar = localStorage.getItem('adminAvatar') || localStorage.getItem('userAvatar') || null;
   const sidebarName = document.getElementById('sidebarName');
   const sidebarAvatar = document.getElementById('sidebarAvatar');
   const topNavAvatar = document.getElementById('topNavAvatar');

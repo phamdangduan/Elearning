@@ -120,7 +120,7 @@ function render() {
       </div></td>
       <td style="font-size:13px;font-weight:600">${insName}</td>
       <td style="font-size:13px;font-weight:700;color:var(--primary)">${formatMoney(c.price)}</td>
-      <td style="font-size:13px">${(c.enrollments||0).toLocaleString('vi-VN')}</td>
+      <td style="font-size:13px">${(c.totalEnrollments ?? c.totalStudents ?? c.enrollments ?? 0).toLocaleString('vi-VN')}</td>
       <td><span class="badge ${s.cls}">${s.txt}</span></td>
       <td style="font-size:12px;color:var(--text-muted)">${formatDate(c.createdAt)}</td>
       <td><div style="display:flex;gap:6px">
@@ -168,7 +168,7 @@ function viewCourse(id) {
     </div>
     <div class="form-row">
       <div><label class="form-label">Giá khóa học</label><p style="font-size:16px;font-weight:700;color:var(--primary)">${formatMoney(c.price)}</p></div>
-      <div><label class="form-label">Số học viên</label><p style="font-size:16px;font-weight:700">${(c.enrollments||0).toLocaleString('vi-VN')}</p></div>
+      <div><label class="form-label">Số học viên</label><p style="font-size:16px;font-weight:700">${(c.totalEnrollments ?? c.totalStudents ?? c.enrollments ?? 0).toLocaleString('vi-VN')}</p></div>
       <div><label class="form-label">Ngày tạo</label><p>${formatDate(c.createdAt)}</p></div>
     </div>`;
   const footer = document.getElementById('courseDetailFooter');

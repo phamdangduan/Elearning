@@ -144,43 +144,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // ── Handle Deactivate Account ──
     const deactivateBtn = document.getElementById('deactivateAccountBtn');
     if (deactivateBtn) {
-        deactivateBtn.addEventListener('click', async () => {
-            const confirmed = confirm(
-                'Bạn có chắc chắn muốn tạm khóa tài khoản của mình không?\nHành động này sẽ tạm thời vô hiệu hóa truy cập của bạn cho đến khi được ban quản trị kích hoạt lại.'
-            );
-            if (!confirmed) return;
-
-            deactivateBtn.disabled = true;
-            deactivateBtn.textContent = 'Đang xử lý...';
-
-            try {
-                const res = await fetch(`${API_BASE}/profile/${userId}/status?status=INACTIVE`, {
-                    method: 'PATCH',
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
-                });
-
-                const json = await res.json();
-
-                if (res.ok) {
-                    showToast('Tài khoản đã được tạm khóa. Đang đăng xuất...', 'info');
-                    setTimeout(() => {
-                        localStorage.clear();
-                        window.location.href = '../login.html';
-                    }, 2000);
-                } else {
-                    const errMsg = json.message || 'Không thể tạm khóa tài khoản';
-                    showToast(errMsg, 'error');
-                    deactivateBtn.disabled = false;
-                    deactivateBtn.textContent = 'Tạm khóa tài khoản';
-                }
-            } catch (err) {
-                console.error(err);
-                showToast('Lỗi kết nối máy chủ', 'error');
-                deactivateBtn.disabled = false;
-                deactivateBtn.textContent = 'Tạm khóa tài khoản';
-            }
+        deactivateBtn.addEventListener('click', () => {
+            showToast('Để tạm khóa tài khoản, vui lòng liên hệ Quản trị viên để được hỗ trợ xác minh.', 'info');
         });
     }
 

@@ -276,16 +276,6 @@
                 }
             }
 
-            // Intercept "Khóa học" links to redirect to my-courses.html
-            const courseLinks = document.querySelectorAll('a.nav-link[href*="catalog.html"]');
-            courseLinks.forEach(link => {
-                link.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    const isStudentDir = window.location.pathname.includes('/student/');
-                    window.location.href = isStudentDir ? 'my-courses.html' : 'student/my-courses.html';
-                });
-            });
-
         } else {
             if (guest) guest.style.display = 'flex';
             if (logged) logged.style.display = 'none';

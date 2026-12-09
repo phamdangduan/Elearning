@@ -85,7 +85,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!Api.requireRole('STUDENT')) return;
 
     const userAvatar = document.getElementById('navUserAvatar');
-    if (userAvatar) userAvatar.textContent = userName ? userName.charAt(0).toUpperCase() : 'U';
+    if (userAvatar && !userAvatar.querySelector('img')) {
+        userAvatar.textContent = userName ? userName.charAt(0).toUpperCase() : 'U';
+    }
 
     const urlParams = new URLSearchParams(window.location.search);
     currentCourseId = urlParams.get('courseId');

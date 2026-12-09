@@ -406,13 +406,7 @@
                 document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 10);
             });
 
-            // Mobile menu
-            document.getElementById('hamburgerBtn')?.addEventListener('click', () => {
-                document.getElementById('navLinks').classList.toggle('mobile-open');
-                document.getElementById('navGuestActions').classList.toggle('mobile-open');
-            });
-
-            // Logout
+            // Mobile menu & Logout: xử lý chung trong js/api.js
             // Newsletter submit
             document.querySelector('.newsletter-form')?.addEventListener('submit', (e) => {
                 e.preventDefault();

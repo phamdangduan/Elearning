@@ -388,8 +388,55 @@
     }
   }
 
+  // Menu Hamburger dùng chung cho mọi trang có #hamburgerBtn trên màn hình mobile
+  function initMobileMenu() {
+    const btn = document.getElementById('hamburgerBtn');
+    const navLinks = document.getElementById('navLinks');
+    const navActions = document.querySelector('.nav-actions');
+    if (!btn || !navLinks) return;
+
+    const closeMenu = () => {
+      navLinks.classList.remove('mobile-open');
+      if (navActions) navActions.classList.remove('mobile-open');
+      const icon = btn.querySelector('i');
+      if (icon) {
+        icon.classList.add('fa-bars');
+        icon.classList.remove('fa-times');
+      }
+    };
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !navLinks.classList.contains('mobile-open');
+      navLinks.classList.toggle('mobile-open', willOpen);
+      if (navActions) {
+        navActions.classList.toggle('mobile-open', willOpen);
+        if (willOpen) {
+          navActions.style.top = (80 + navLinks.offsetHeight) + 'px';
+        }
+      }
+      const icon = btn.querySelector('i');
+      if (icon) {
+        icon.classList.toggle('fa-bars', !willOpen);
+        icon.classList.toggle('fa-times', willOpen);
+      }
+    });
+
+    navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
+    document.addEventListener('click', (e) => {
+      if (!navLinks.classList.contains('mobile-open')) return;
+      if (!btn.contains(e.target) && !navLinks.contains(e.target) && (!navActions || !navActions.contains(e.target))) {
+        closeMenu();
+      }
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768) closeMenu();
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     syncRoleDropdown();
+    initMobileMenu();
     initNotifications();
   });
 

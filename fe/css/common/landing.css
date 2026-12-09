@@ -388,9 +388,48 @@ button { cursor: pointer; font-family: inherit; border: none; background: transp
 }
 @media (max-width: 768px) {
     .hero-container { grid-template-columns: 1fr; text-align: center; }
-    .hero-content { margin: 0 auto; }
-    .hero-actions { justify-content: center; }
+    .hero-content { margin: 0 auto; min-width: 0; width: 100%; }
+    .hero-actions { justify-content: center; flex-wrap: wrap; gap: 12px; }
+    .hero-actions .btn { white-space: nowrap; }
+    .nav-container { position: relative; }
     .nav-links, .nav-actions { display: none; }
+    .nav-links.mobile-open {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        position: fixed;
+        top: 80px;
+        left: 0;
+        right: 0;
+        background: #ffffff;
+        padding: 16px 24px 12px;
+        border-bottom: 1px solid var(--border-color);
+        box-shadow: 0 12px 24px rgba(15, 23, 42, 0.1);
+        z-index: 999;
+    }
+    .nav-links.mobile-open .nav-link {
+        padding: 10px 4px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    .nav-actions.mobile-open {
+        display: flex;
+        justify-content: center;
+        position: fixed;
+        top: 268px;
+        left: 0;
+        right: 0;
+        background: #ffffff;
+        padding: 12px 24px 18px;
+        border-bottom: 1px solid var(--border-color);
+        box-shadow: 0 12px 24px rgba(15, 23, 42, 0.1);
+        z-index: 998;
+    }
+    .nav-actions.mobile-open .nav-actions-guest {
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
     .hamburger { display: block; }
     .category-grid, .course-grid, .instructor-grid, .news-grid, .how-grid { grid-template-columns: 1fr; }
     .instructor-grid .instructor-card { flex: 0 0 100%; }
@@ -398,6 +437,10 @@ button { cursor: pointer; font-family: inherit; border: none; background: transp
     .footer-grid { grid-template-columns: 1fr; }
     .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
     .courses-header-wrap, .news-header-wrap { flex-direction: column; align-items: flex-start; gap: 16px; }
+}
+@media (max-width: 480px) {
+    .hero-title { font-size: 32px; }
+    .hero-actions .btn { width: 100%; padding: 12px 20px; }
 }
 
 /* User Dropdown */

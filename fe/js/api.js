@@ -412,7 +412,9 @@
       if (navActions) {
         navActions.classList.toggle('mobile-open', willOpen);
         if (willOpen) {
-          navActions.style.top = (80 + navLinks.offsetHeight) + 'px';
+          const navEl = document.getElementById('navbar');
+          const navH = navEl ? navEl.offsetHeight : 72;
+          navActions.style.top = (navH + navLinks.offsetHeight) + 'px';
         }
       }
       const icon = btn.querySelector('i');

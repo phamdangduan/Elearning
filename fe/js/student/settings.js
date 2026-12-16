@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost:8080';
+﻿const API_BASE = 'http://localhost:8080';
 
 // ── Toast Notification ──
 function showToast(msg, type = 'info') {
@@ -34,7 +34,7 @@ function showToast(msg, type = 'info') {
     const toast = document.createElement('div');
     toast.style.cssText = `
         background: white;
-        border-left: 4px solid ${colors[type]};
+        border: 1px solid ${colors[type]};
         border-radius: 12px;
         padding: 16px 20px;
         box-shadow: 0 8px 32px rgba(0,0,0,0.12);

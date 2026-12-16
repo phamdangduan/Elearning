@@ -4,6 +4,10 @@
 .vscode/
 *.iml
 *.log
+.env
+.agent/
+.agents/
+.impeccable/
 
 # Tài liệu ôn tập cá nhân (không thuộc dự án)
 study-guide.html

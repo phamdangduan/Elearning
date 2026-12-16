@@ -16,11 +16,15 @@ async function loadFeaturedCourses() {
                 </div>
                 <div class="course-body">
                     <div class="course-rating">
-                        <div class="stars">
-                            ${Array(5).fill(0).map((_, idx) => `<i class="fas fa-star" style="color:${idx < Math.round(c.averageRating || 5) ? '#f5a623' : '#e2e8f0'}"></i>`).join('')}
-                        </div>
-                        <span class="score">${(c.averageRating || 5).toFixed(1)}</span>
-                        <span class="count">(${c.totalEnrollments || 0})</span>
+                        ${(c.totalReviews > 0 && c.averageRating > 0) ? `
+                            <div class="stars">
+                                ${Array(5).fill(0).map((_, idx) => `<i class="fas fa-star" style="color:${idx < Math.round(c.averageRating) ? '#d97706' : '#e2e8f0'}"></i>`).join('')}
+                            </div>
+                            <span class="score">${Number(c.averageRating).toFixed(1)}</span>
+                            <span class="count">(${c.totalReviews} đánh giá) · ${c.totalEnrollments || 0} học viên</span>
+                        ` : `
+                            <span class="count">Chưa có đánh giá · ${c.totalEnrollments || 0} học viên</span>
+                        `}
                     </div>
                     <h3 class="course-title">${esc(c.title)}</h3>
                     <div class="course-instructor">

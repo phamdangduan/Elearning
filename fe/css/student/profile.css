@@ -1,4 +1,4 @@
-/* Premium Profile UI */
+﻿/* Premium Profile UI */
 .profile-card {
     background: rgba(255, 255, 255, 0.9);
     backdrop-filter: blur(20px);
@@ -109,7 +109,7 @@
 
 .profile-form-control:hover {
     background: #ffffff;
-    border-color: #94a3b8;
+    border-color: #475569;
 }
 
 .profile-form-control:focus {
@@ -120,7 +120,7 @@
 }
 
 .profile-form-control::placeholder {
-    color: #94a3b8;
+    color: #475569;
 }
 
 .profile-actions {

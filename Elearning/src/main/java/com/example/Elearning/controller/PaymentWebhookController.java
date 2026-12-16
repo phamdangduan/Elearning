@@ -48,6 +48,7 @@ public class PaymentWebhookController {
                     .body(Map.of("success", false, "message", "Invalid API key"));
         }
 
+        // kiểm tra bắc buộc phải có ID
         SepayWebhookRequest request;
         try {
             request = objectMapper.readValue(rawBody, SepayWebhookRequest.class);

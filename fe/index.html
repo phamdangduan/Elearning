@@ -6,62 +6,11 @@
     <title>EduVN - Nền tảng học trực tuyến hàng đầu Việt Nam</title>
     <meta name="description" content="Khám phá hàng nghìn khóa học chất lượng cao từ giảng viên hàng đầu. Học mọi lúc, mọi nơi với EduVN.">
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-    <!-- Landing CSS -->
+    <!-- Design System & Landing CSS -->
     <link rel="stylesheet" href="css/common/landing.css">
-    <style>
-        .hero-search-box {
-            margin-bottom: 24px;
-            background: white;
-            padding: 6px;
-            border-radius: 16px;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
-            border: 1.5px solid var(--border-color);
-            transition: all 0.3s ease;
-        }
-        .hero-search-box:focus-within {
-            border-color: var(--primary);
-            box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.15), 0 8px 10px -6px rgba(99, 102, 241, 0.1);
-        }
-        .hero-search-box form {
-            display: flex;
-            align-items: center;
-            width: 100%;
-        }
-        .hero-search-box .search-icon {
-            color: var(--text-muted);
-            font-size: 18px;
-            margin-left: 16px;
-            margin-right: 12px;
-        }
-        .hero-search-box input {
-            flex: 1;
-            border: none;
-            outline: none;
-            font-size: 15px;
-            color: var(--text-dark);
-            padding: 12px 0;
-            background: transparent;
-        }
-        .hero-search-box button {
-            padding: 10px 24px;
-            border-radius: 12px;
-            font-weight: 600;
-        }
-        @media (max-width: 768px) {
-            .hero-search-box {
-                max-width: 500px;
-                margin: 0 auto 24px;
-            }
-        }
-    </style>
     <script src="js/api.js"></script>
 </head>
 <body>
@@ -100,8 +49,8 @@
                             <i class="fas fa-credit-card"></i> Lịch sử thanh toán
                         </a>
                         <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" id="landingLogoutBtn" style="color: #ef4444;">
-                            <i class="fas fa-sign-out-alt" style="color: #ef4444;"></i> Đăng xuất
+                        <a class="dropdown-item" id="landingLogoutBtn" style="color: #b91c1c;">
+                            <i class="fas fa-sign-out-alt" style="color: #b91c1c;"></i> Đăng xuất
                         </a>
                     </div>
                 </div>
@@ -129,8 +78,13 @@
                     </form>
                 </div>
                 <div class="hero-actions">
-                    <a href="catalog.html" class="btn btn-primary">Khám phá ngay <i class="fas fa-arrow-right"></i></a>
-                    <a href="register.html" class="btn btn-outline">Xem khóa học miễn phí</a>
+                    <a href="catalog.html" class="btn btn-primary">Khám phá khóa học <i class="fas fa-arrow-right"></i></a>
+                    <a href="register.html" class="btn btn-outline">Tạo tài khoản miễn phí</a>
+                </div>
+                <div class="hero-highlights">
+                    <span class="hero-highlight-item"><i class="fas fa-check-circle"></i> Học linh hoạt mọi lúc</span>
+                    <span class="hero-highlight-item"><i class="fas fa-check-circle"></i> Giảng viên thực chiến</span>
+                    <span class="hero-highlight-item"><i class="fas fa-check-circle"></i> Kích hoạt tự động qua VietQR</span>
                 </div>
             </div>
             <div class="hero-image">
@@ -278,15 +232,27 @@
         </div>
     </section>
 
-    <!-- ══ CTA ══ -->
+    <!-- ══ DUAL-ROLE CTA (Học viên & Giảng viên) ══ -->
     <section class="cta-section">
         <div class="container">
-            <div class="cta-content">
-                <h2>Sẵn sàng để bắt đầu hành trình của bạn?</h2>
-                <p>Đăng ký ngay hôm nay để nhận được những ưu đãi độc quyền và lộ trình học tập được cá nhân hóa cho riêng bạn.</p>
-                <div class="cta-actions">
-                    <a href="register.html" class="btn" style="background: white; color: var(--primary);">Bắt đầu ngay</a>
-                    <a href="#" class="btn btn-outline-white">Liên hệ tư vấn</a>
+            <div class="cta-split">
+                <div class="cta-card cta-card-student">
+                    <span class="cta-tag">Dành cho học viên</span>
+                    <h2>Học theo lộ trình rõ ràng, tự chủ thời gian</h2>
+                    <p>Khám phá hàng loạt khóa học thực chiến, lưu tiến độ từng bài giảng và kích hoạt nhanh qua VietQR.</p>
+                    <div class="cta-actions">
+                        <a href="register.html" class="btn cta-btn-light">Đăng ký học miễn phí <i class="fas fa-arrow-right"></i></a>
+                        <a href="catalog.html" class="btn btn-outline-white">Xem khóa học</a>
+                    </div>
+                </div>
+                <div class="cta-card cta-card-teacher">
+                    <span class="cta-tag cta-tag-light">Dành cho giảng viên</span>
+                    <h2>Chia sẻ kiến thức và xây dựng khóa học của riêng bạn</h2>
+                    <p>Đầy đủ công cụ quản lý giáo trình, theo dõi học viên và rút doanh thu minh bạch về tài khoản ngân hàng.</p>
+                    <div class="cta-actions">
+                        <a href="register.html" class="btn btn-primary">Trở thành giảng viên <i class="fas fa-arrow-right"></i></a>
+                        <a href="about.html" class="btn btn-outline">Tìm hiểu thêm</a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -313,17 +279,17 @@
                 <div class="footer-col">
                     <h4>Về chúng tôi</h4>
                     <ul>
-                        <li><a href="#">Giới thiệu</a></li>
-                        <li><a href="#">Đội ngũ giảng viên</a></li>
-                        <li><a href="#">Tuyển dụng</a></li>
+                        <li><a href="about.html">Giới thiệu</a></li>
+                        <li><a href="student/instructors.html">Đội ngũ giảng viên</a></li>
+                        <li><a href="catalog.html">Tất cả khóa học</a></li>
                     </ul>
                 </div>
                 <div class="footer-col">
-                    <h4>Hỗ trợ & Pháp lý</h4>
+                    <h4>Khám phá</h4>
                     <ul>
-                        <li><a href="#">Điều khoản sử dụng</a></li>
-                        <li><a href="#">Chính sách bảo mật</a></li>
-                        <li><a href="#">Trung tâm hỗ trợ</a></li>
+                        <li><a href="student/categories.html">Danh mục đào tạo</a></li>
+                        <li><a href="login.html">Đăng nhập</a></li>
+                        <li><a href="register.html">Đăng ký tài khoản</a></li>
                     </ul>
                 </div>
                 <div class="footer-col">

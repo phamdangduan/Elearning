@@ -1,10 +1,10 @@
-/* Premium Dark Theme cho Learning Room */
+﻿/* Premium Dark Theme cho Learning Room */
 body.learning-mode {
     background-color: #0b0f19; /* Deep dark blue/black */
     color: #f8fafc;
     overflow-x: hidden;
     margin: 0;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Be Vietnam Pro', sans-serif;
 }
 
 /* Ghi đè navbar chung thành Dark mode cho Learning Room */
@@ -40,7 +40,7 @@ body.learning-mode {
 }
 
 .learning-course-title {
-    color: #94a3b8;
+    color: #cbd5e1;
     font-size: 15px;
     border-left: 2px solid #334155;
     padding-left: 20px;
@@ -166,7 +166,7 @@ body.learning-mode {
 }
 
 .btn-complete {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    background: #047857;
     color: white;
     border: none;
     padding: 12px 24px;
@@ -177,12 +177,12 @@ body.learning-mode {
     align-items: center;
     gap: 10px;
     transition: all 0.3s;
-    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
 }
 
 .btn-complete:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16);
 }
 
 .btn-complete.completed {
@@ -265,7 +265,7 @@ body.learning-mode {
 .lesson-item {
     padding: 16px 24px 16px 44px;
     font-size: 14px;
-    color: #94a3b8;
+    color: #475569;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -291,8 +291,8 @@ body.learning-mode {
 }
 
 .lesson-item.completed .lesson-icon {
-    color: #10b981;
-    text-shadow: 0 0 10px rgba(16, 185, 129, 0.5); /* Glowing checkmark */
+    color: #047857;
+    text-shadow: none; /* Glowing checkmark */
 }
 
 .lesson-icon {

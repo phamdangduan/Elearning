@@ -161,7 +161,6 @@ public class SecurityConfig {
                 .anyRequest().authenticated()
             )
 
-            // OAuth2 Resource Server — JWT via custom decoder + converter
             .oauth2ResourceServer(oauth2 -> oauth2
                 .jwt(jwt -> jwt
                     .decoder(customJwtDecoder)
@@ -170,7 +169,6 @@ public class SecurityConfig {
                 .authenticationEntryPoint(authenticationEntryPoint)
             )
 
-            // Exception handling
             .exceptionHandling(ex -> ex
                 .authenticationEntryPoint(authenticationEntryPoint)
                 .accessDeniedHandler(accessDeniedHandler)

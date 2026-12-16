@@ -108,8 +108,6 @@ public class CourseController {
         return ApiResponse.ok(response, SuccessCode.FILE_UPLOADED);
     }
 
-
-    // THÊM ENDPOINT MỚI
     @GetMapping("/search")
     ApiResponse<PageResponse<CourseResponse>> searchAndFilterCourses(
             @RequestParam(required = false) String[] filter,

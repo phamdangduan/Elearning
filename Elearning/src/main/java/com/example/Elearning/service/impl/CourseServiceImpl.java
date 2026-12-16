@@ -65,7 +65,7 @@ public class CourseServiceImpl implements CourseService {
     public PageResponse<CourseResponse> getAllCourseStatusPublish(Pageable pageable) {
         Page<Course> coursePage= courseRepository.findCourseByStatus(CourseStatus.PUBLISHED, pageable);
         
-        // ← FILTER ĐÃ ĐƯỢC XỬ LÝ Ở DATABASE LEVEL
+
         List<CourseResponse> courseResponses = coursePage.getContent()
                 .stream()
                 .map(courseMapper::toResponse)

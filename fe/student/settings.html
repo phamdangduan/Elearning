@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -8,7 +8,7 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -82,7 +82,7 @@
             font-weight: 800;
             color: var(--text-dark);
             margin-bottom: 8px;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Be Vietnam Pro', sans-serif;
         }
 
         .page-header-premium p {
@@ -200,7 +200,7 @@
         }
 
         .danger-zone-card .settings-card-title i {
-            color: #ef4444;
+            color: #b91c1c;
         }
 
         /* Custom overrides to match footer and CTA design */
@@ -216,7 +216,7 @@
             font-size: 32px;
             font-weight: 800;
             margin-bottom: 16px;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Be Vietnam Pro', sans-serif;
             color: white;
         }
 
@@ -464,8 +464,8 @@
                             <i class="fas fa-credit-card"></i> Lịch sử thanh toán
                         </a>
                         <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" id="logoutBtn" style="color: #ef4444; cursor: pointer;">
-                            <i class="fas fa-sign-out-alt" style="color: #ef4444;"></i> Đăng xuất
+                        <a class="dropdown-item" id="logoutBtn" style="color: #b91c1c; cursor: pointer;">
+                            <i class="fas fa-sign-out-alt" style="color: #b91c1c;"></i> Đăng xuất
                         </a>
                     </div>
                 </div>
@@ -503,9 +503,9 @@
 
                 <!-- Card 1: Change Password -->
                 <div class="settings-card">
-                    <h3 class="settings-card-title">
+                    <h2 class="settings-card-title">
                         <i class="fas fa-shield-alt"></i> Thay đổi mật khẩu
-                    </h3>
+                    </h2>
                     <form id="passwordForm">
                         <div class="profile-form-group">
                             <label>Mật khẩu hiện tại</label>
@@ -529,12 +529,12 @@
 
                 <!-- Card 2: Notification Settings -->
                 <div class="settings-card">
-                    <h3 class="settings-card-title">
+                    <h2 class="settings-card-title">
                         <i class="fas fa-bell"></i> Cài đặt thông báo
-                    </h3>
+                    </h2>
                     <div class="setting-toggle-row">
                         <div class="setting-toggle-info">
-                            <h4>Thông báo bài học mới</h4>
+                            <h3>Thông báo bài học mới</h3>
                             <p>Nhận email thông báo khi giảng viên đăng tải bài giảng hoặc tài liệu mới trong khóa học đã đăng ký.</p>
                         </div>
                         <label class="toggle-switch">
@@ -544,7 +544,7 @@
                     </div>
                     <div class="setting-toggle-row">
                         <div class="setting-toggle-info">
-                            <h4>Nhận phản hồi thảo luận</h4>
+                            <h3>Nhận phản hồi thảo luận</h3>
                             <p>Thông báo cho tôi khi giảng viên hoặc học viên khác trả lời câu hỏi của tôi trong phần thảo luận.</p>
                         </div>
                         <label class="toggle-switch">
@@ -554,7 +554,7 @@
                     </div>
                     <div class="setting-toggle-row">
                         <div class="setting-toggle-info">
-                            <h4>Bản tin khuyến mãi & sự kiện</h4>
+                            <h3>Bản tin khuyến mãi & sự kiện</h3>
                             <p>Nhận thông tin về các chương trình giảm giá học phí và khóa học mới nổi bật hàng tuần.</p>
                         </div>
                         <label class="toggle-switch">
@@ -566,12 +566,12 @@
 
                 <!-- Card 3: Privacy Settings -->
                 <div class="settings-card">
-                    <h3 class="settings-card-title">
+                    <h2 class="settings-card-title">
                         <i class="fas fa-eye"></i> Quyền riêng tư hiển thị
                     </h3>
                     <div class="setting-toggle-row">
                         <div class="setting-toggle-info">
-                            <h4>Hồ sơ công khai</h4>
+                            <h3>Hồ sơ công khai</h3>
                             <p>Cho phép các học viên khác tìm kiếm và xem hồ sơ học tập cá nhân của bạn.</p>
                         </div>
                         <label class="toggle-switch">
@@ -581,7 +581,7 @@
                     </div>
                     <div class="setting-toggle-row">
                         <div class="setting-toggle-info">
-                            <h4>Bảng xếp hạng tiến độ</h4>
+                            <h3>Bảng xếp hạng tiến độ</h3>
                             <p>Hiển thị tên và tiến độ học tập của tôi trên bảng xếp hạng thi đua của các khóa học.</p>
                         </div>
                         <label class="toggle-switch">
@@ -593,15 +593,15 @@
 
                 <!-- Card 4: Danger Zone -->
                 <div class="settings-card danger-zone-card">
-                    <h3 class="settings-card-title">
+                    <h2 class="settings-card-title">
                         <i class="fas fa-exclamation-triangle"></i> Khu vực nguy hiểm
-                    </h3>
+                    </h2>
                     <div class="setting-toggle-row" style="border: none;">
                         <div class="setting-toggle-info">
-                            <h4 style="color: #ef4444;">Vô hiệu hóa tài khoản</h4>
-                            <p style="color: #ef4444; opacity: 0.8;">Hành động này sẽ tạm khóa tài khoản của bạn. Bạn có thể kích hoạt lại bất kỳ lúc nào bằng cách đăng nhập lại.</p>
+                            <h3 style="color: #b91c1c;">Vô hiệu hóa tài khoản</h3>
+                            <p style="color: #991b1b;">Hành động này sẽ tạm khóa tài khoản của bạn. Bạn có thể kích hoạt lại bất kỳ lúc nào bằng cách đăng nhập lại.</p>
                         </div>
-                        <button class="btn" id="deactivateAccountBtn" style="background: #ef4444; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer;">Tạm khóa tài khoản</button>
+                        <button class="btn" id="deactivateAccountBtn" style="background: #b91c1c; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer;">Tạm khóa tài khoản</button>
                     </div>
                 </div>
 
@@ -644,7 +644,7 @@
                     </div>
                 </div>
                 <div class="footer-col">
-                    <h4>Về chúng tôi</h4>
+                    <h3>Về chúng tôi</h3>
                     <ul>
                         <li><a href="../about.html">Giới thiệu</a></li>
                         <li><a href="instructors.html">Đội ngũ giảng viên</a></li>
@@ -652,7 +652,7 @@
                     </ul>
                 </div>
                 <div class="footer-col">
-                    <h4>Hỗ trợ & Pháp lý</h4>
+                    <h3>Hỗ trợ & Pháp lý</h3>
                     <ul>
                         <li><a href="#">Điều khoản sử dụng</a></li>
                         <li><a href="#">Chính sách bảo mật</a></li>
@@ -660,7 +660,7 @@
                     </ul>
                 </div>
                 <div class="footer-col">
-                    <h4>Nhận bản tin</h4>
+                    <h3>Nhận bản tin</h3>
                     <ul>
                         <li><p style="font-size:14px;color:#64748b;margin-bottom:12px;line-height:1.6;text-align:left;">Cập nhật những khóa học mới nhất và tin tức công nghệ từ EduVN.</p></li>
                         <li>

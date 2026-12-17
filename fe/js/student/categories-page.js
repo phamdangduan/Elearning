@@ -41,7 +41,7 @@
                 renderAvatar('');
                 
                 // Fetch trực tiếp từ DB để đồng bộ avatar
-                const API_BASE = 'http://localhost:8080';
+                const API_BASE = window.Api ? window.Api.BASE : 'http://localhost:8080';
                 fetch(`${API_BASE}/profile/me?userId=${userId}`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 })
@@ -68,7 +68,7 @@
     });
 })();
 
-const API_BASE = 'http://localhost:8080';
+const API_BASE = window.Api ? window.Api.BASE : 'http://localhost:8080';
 
 const catVisuals = {
     'Frontend': 'fa-laptop-code',

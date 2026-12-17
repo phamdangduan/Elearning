@@ -16,7 +16,13 @@
   'use strict';
   if (window.Api) return;
 
-  const BASE = 'http://localhost:8080';
+  // Tự nhận diện môi trường:
+  // - Mở local dev (file:// hoặc Live Server / IDE trên cổng khác 80/443) → gọi thẳng localhost:8080
+  // - Chạy qua Nginx (Docker local cổng 80 hoặc AWS EC2 / domain) → gọi cùng origin qua prefix /backend
+  const isLocalDev = location.protocol === 'file:' ||
+    (['localhost', '127.0.0.1'].includes(location.hostname) &&
+     location.port !== '' && location.port !== '80' && location.port !== '443');
+  const BASE = isLocalDev ? 'http://localhost:8080' : `${location.origin}/backend`;
   const AUTH_KEYS = ['token', 'authToken', 'refreshToken', 'userId', 'userRole',
                      'userName', 'userEmail', 'userAvatar', 'user', 'cart'];
   const AREAS = { student: 'STUDENT', teacher: 'TEACHER', admin: 'ADMIN' };

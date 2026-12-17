@@ -16,7 +16,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: ${JPA_SHOW_SQL:true}
     properties:
       hibernate:
         format_sql: true
@@ -66,10 +66,10 @@ payment:
     api-key: ${SEPAY_WEBHOOK_API_KEY:}
   platform:
     commission-rate: 0.20            # Sàn giữ 20%, giảng viên nhận 80%
-    bank-name: "MBBank"
-    bank-code: "MB"                  # Mã ngân hàng theo VietQR (img.vietqr.io)
-    account-number: "9999999999"
-    account-name: "CONG TY ELEARNING EDUVN"
+    bank-name: ${PLATFORM_BANK_NAME:MBBank}
+    bank-code: ${PLATFORM_BANK_CODE:MB} # Mã ngân hàng theo VietQR (img.vietqr.io)
+    account-number: ${PLATFORM_ACCOUNT_NUMBER:9999999999}
+    account-name: ${PLATFORM_ACCOUNT_NAME:CONG TY ELEARNING EDUVN}
   wallet:
     hold-days: 7                     # Số ngày tạm giữ tiền trước khi được rút (0 = tắt)
     min-withdrawal: 50000            # Số tiền rút tối thiểu (VND)

@@ -8,10 +8,16 @@ services:
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-elearning_dev_123}
       TZ: Asia/Ho_Chi_Minh
     ports:
-      - "${MYSQL_HOST_PORT:-3307}:3306"
+      # Chỉ bind localhost để không lộ cổng MySQL ra internet trên AWS EC2
+      - "127.0.0.1:${MYSQL_HOST_PORT:-3307}:3306"
     volumes:
       - elearning_mysql_data:/var/lib/mysql
-    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    # Tối ưu RAM cho EC2 Free Tier (1GB RAM)
+    command: >
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --innodb-buffer-pool-size=128M
+      --performance-schema=OFF
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 10s
@@ -23,8 +29,10 @@ services:
     image: redis:7-alpine
     container_name: elearning-redis-compose
     restart: unless-stopped
+    command: redis-server --maxmemory 64mb --maxmemory-policy allkeys-lru
     ports:
-      - "${REDIS_HOST_PORT:-6379}:6379"
+      # Chỉ bind localhost để không lộ cổng Redis ra internet trên AWS EC2
+      - "127.0.0.1:${REDIS_HOST_PORT:-6379}:6379"
     volumes:
       - elearning_redis_data:/data
     healthcheck:
@@ -45,8 +53,11 @@ services:
       redis:
         condition: service_healthy
     ports:
-      - "${BACKEND_PORT:-8080}:8080"
+      # Nginx truy cập nội bộ qua http://backend:8080; bind 127.0.0.1 để vẫn test được ở local
+      - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
     environment:
+      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--Xms128m -Xmx384m}
+      JPA_SHOW_SQL: ${JPA_SHOW_SQL:-false}
       DB_URL: jdbc:mysql://mysql:3306/${DB_NAME:-elearning_db1}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=UTF-8
       DB_USERNAME: ${DB_USERNAME:-root}
       DB_PASSWORD: ${DB_PASSWORD:-elearning_dev_123}
@@ -57,7 +68,23 @@ services:
       CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
       SEPAY_WEBHOOK_API_KEY: ${SEPAY_WEBHOOK_API_KEY:-}
+      PLATFORM_BANK_NAME: ${PLATFORM_BANK_NAME:-MBBank}
+      PLATFORM_BANK_CODE: ${PLATFORM_BANK_CODE:-MB}
+      PLATFORM_ACCOUNT_NUMBER: ${PLATFORM_ACCOUNT_NUMBER:-9999999999}
+      PLATFORM_ACCOUNT_NAME: ${PLATFORM_ACCOUNT_NAME:-CONG TY ELEARNING EDUVN}
       TZ: Asia/Ho_Chi_Minh
+
+  nginx:
+    image: nginx:alpine
+    container_name: elearning-nginx
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${HTTP_PORT:-80}:80"
+    volumes:
+      - ./fe:/usr/share/nginx/html:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
 
 volumes:
   elearning_mysql_data:

@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost:8080';
+const API_BASE = window.Api ? window.Api.BASE : 'http://localhost:8080';
         let accountsList = [];
 
         // ── Auth Check ──

@@ -19,7 +19,7 @@
 
   // BE lấy userId từ JWT; TEACHER_ID chỉ còn dùng để ghép URL cũ
   window.TEACHER_ID = localStorage.getItem('userId') || '';
-  window.API_BASE = "http://localhost:8080";
+  window.API_BASE = window.Api ? window.Api.BASE : "http://localhost:8080";
   
 })();
 

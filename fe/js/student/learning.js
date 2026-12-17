@@ -37,7 +37,7 @@
                 renderAvatar('');
                 
                 // Fetch trực tiếp từ DB để đồng bộ avatar
-                const API_BASE = 'http://localhost:8080';
+                const API_BASE = window.Api ? window.Api.BASE : 'http://localhost:8080';
                 fetch(`${API_BASE}/profile/me?userId=${userId}`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 })
@@ -92,7 +92,7 @@ const completedLessons = new Set();
 let totalLessons = 0;
 
 async function loadLearningData(courseId, userId, token) {
-    const API_BASE = typeof window.API_BASE !== 'undefined' ? window.API_BASE : 'http://localhost:8080';
+    const API_BASE = typeof window.API_BASE !== 'undefined' ? window.API_BASE : (window.Api ? window.Api.BASE : 'http://localhost:8080');
     try {
         // Fetch course info & syllabus (endpoint /student trả link video, BE kiểm tra đã đăng ký)
         const resCourse = await fetch(`${API_BASE}/course/${courseId}/student?studentId=${userId}`, {
@@ -258,7 +258,7 @@ function showLessonVideo(url) {
 }
 
 function playLesson(lesson) {
-    const API_BASE = typeof window.API_BASE !== 'undefined' ? window.API_BASE : 'http://localhost:8080';
+    const API_BASE = typeof window.API_BASE !== 'undefined' ? window.API_BASE : (window.Api ? window.Api.BASE : 'http://localhost:8080');
     currentLessonId = lesson.id;
     currentSectionId = lesson.sectionId || null;
     document.getElementById('lessonTitleDisplay').textContent = lesson.title;
@@ -307,7 +307,7 @@ function playLesson(lesson) {
 
 async function markLessonComplete(courseId, userId, token) {
     if (!currentLessonId) return;
-    const API_BASE = typeof window.API_BASE !== 'undefined' ? window.API_BASE : 'http://localhost:8080';
+    const API_BASE = typeof window.API_BASE !== 'undefined' ? window.API_BASE : (window.Api ? window.Api.BASE : 'http://localhost:8080');
     const lessonId = currentLessonId;
     const btn = document.getElementById('markCompleteBtn');
 

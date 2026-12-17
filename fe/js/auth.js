@@ -1,6 +1,6 @@
 // js/auth.js
 document.addEventListener('DOMContentLoaded', () => {
-    const API_BASE = 'http://localhost:8080';
+    const API_BASE = window.Api ? window.Api.BASE : 'http://localhost:8080';
 
     // ── COMMON OVERLAYS & HELPERS ──
     const loadingOverlay = document.getElementById('loadingOverlay');

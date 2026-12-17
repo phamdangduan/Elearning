@@ -687,7 +687,7 @@
     <script>
       /* Dashboard JS */
       // TEACHER_ID is already defined in common.js from localStorage
-      const API = API_BASE || "http://localhost:8080";
+      const API = (typeof API_BASE !== 'undefined' && API_BASE) || (window.Api ? window.Api.BASE : "http://localhost:8080");
 
       async function get(path) {
         try {

@@ -619,7 +619,7 @@ async function uploadAvatarFile(event) {
     uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang tải...';
 
     try {
-        const response = await fetch(`http://localhost:8080/profile/upload-avatar?userId=${TEACHER_ID}`, {
+        const response = await fetch(`${window.Api ? window.Api.BASE : 'http://localhost:8080'}/profile/upload-avatar?userId=${TEACHER_ID}`, {
             method: 'POST',
             headers: {
                 'Authorization': `Bearer ${token}`

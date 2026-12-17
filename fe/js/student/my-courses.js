@@ -37,7 +37,7 @@
                 renderAvatar('');
                 
                 // Fetch trực tiếp từ DB để đồng bộ avatar
-                const API_BASE = 'http://localhost:8080';
+                const API_BASE = window.Api ? window.Api.BASE : 'http://localhost:8080';
                 fetch(`${API_BASE}/profile/me?userId=${userId}`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 })
@@ -63,7 +63,7 @@
 
 document.addEventListener('DOMContentLoaded', () => {
     // API_BASE is declared in HTML inline or we declare it here if needed
-    const BASE_URL = typeof API_BASE !== 'undefined' ? API_BASE : 'http://localhost:8080';
+    const BASE_URL = typeof API_BASE !== 'undefined' ? API_BASE : (window.Api ? window.Api.BASE : 'http://localhost:8080');
     const token = localStorage.getItem('token') || localStorage.getItem('authToken');
     const userId = localStorage.getItem('userId');
     

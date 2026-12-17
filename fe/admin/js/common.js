@@ -5,7 +5,7 @@
   'use strict';
   if (window.ADMIN_INITIALIZED) return;
   window.ADMIN_INITIALIZED = true;
-  window.API_BASE = 'http://localhost:8080';
+  window.API_BASE = window.Api ? window.Api.BASE : 'http://localhost:8080';
   window.ADMIN_ID = localStorage.getItem('adminId') || 'admin-001';
 
   // Kiểm tra quyền truy cập Admin (js/api.js)

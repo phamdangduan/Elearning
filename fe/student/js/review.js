@@ -3,7 +3,7 @@
    Handles course review submission and display
 ===================================================== */
 
-const API_BASE = 'http://localhost:8080';
+const API_BASE = window.Api ? window.Api.BASE : 'http://localhost:8080';
 // BE lấy userId từ JWT; USER_ID chỉ còn dùng để ghép URL cũ
 const USER_ID = localStorage.getItem('userId') || '';
 

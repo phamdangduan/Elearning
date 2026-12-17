@@ -345,7 +345,7 @@
             }
         });
         
-        const API_BASE = 'http://localhost:8080';
+        const API_BASE = window.Api ? window.Api.BASE : 'http://localhost:8080';
         // Tự động load tên User như các trang khác
         const token = localStorage.getItem('token') || localStorage.getItem('authToken');
         const guest = document.getElementById('navGuestActions');
